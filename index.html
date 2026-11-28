@@ -6,53 +6,36 @@
 <title>Netizen Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;700&family=Open+Sans:wght@400;700&family=Be+Vietnam+Pro:wght@400;600;700&family=Montserrat:wght@400;700&family=Poppins:wght@400;700&family=Playfair+Display:wght@400;700&family=Bebas+Neue&family=Oswald:wght@400;700&family=Dancing+Script:wght@400;700&family=Lobster&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* =========================================
-     HỆ THỐNG MÀU SẮC (Hỗ trợ Light/Dark Mode)
-     ========================================= */
   :root {
-    --bg-body: #f8fafc;
-    --bg-panel: #ffffff;
-    --bg-toolbar: #ffffff;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --border-color: #e2e8f0;
-    --primary: #8b5cf6; /* Tím Canva */
-    --primary-hover: #7c3aed;
-    --danger: #ef4444;
-    --success: #10b981;
+    --bg-body: #f8fafc; --bg-panel: #ffffff; --bg-toolbar: #ffffff;
+    --text-main: #1e293b; --text-muted: #64748b; --border-color: #e2e8f0;
+    --primary: #8b5cf6; --primary-hover: #7c3aed;
+    --danger: #ef4444; --success: #10b981;
     --canvas-bg: #e2e8f0;
     --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
   }
-
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg-body: #0f172a;
-      --bg-panel: #1e293b;
-      --bg-toolbar: #1e293b;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-color: #334155;
+      --bg-body: #0f172a; --bg-panel: #1e293b; --bg-toolbar: #1e293b;
+      --text-main: #f8fafc; --text-muted: #94a3b8; --border-color: #334155;
       --canvas-bg: #020617;
       --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.5);
       --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5);
       --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
     }
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(--text-main); height: 100vh; height: 100dvh; overflow: hidden; transition: background 0.3s, color 0.3s; }
   button { cursor: pointer; font-family: inherit; border: none; background: none; touch-action: manipulation; transition: all 0.2s; }
   input, select { font-family: inherit; touch-action: manipulation; color: var(--text-main); background: var(--bg-panel); border: 1px solid var(--border-color); }
   .hidden { display: none !important; }
   .screen { height: 100vh; height: 100dvh; overflow: hidden; }
-
-  /* Tiện ích ẩn/hiện theo thiết bị */
   .desktop-only { display: flex !important; }
   .mobile-only { display: none !important; }
   @media (max-width: 768px) {
@@ -61,17 +44,14 @@
   }
 
   /* Auth */
-  #screen-loading, #screen-auth {
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%); padding: 20px;
-  }
+  #screen-loading, #screen-auth { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%); padding: 20px; }
   #screen-loading { color: #fff; font-size: 18px; }
   .auth-card { background: var(--bg-panel); padding: 32px; border-radius: 16px; width: 400px; max-width: 100%; box-shadow: var(--shadow-lg); }
   .auth-card h1 { font-size: 24px; color: var(--primary); margin-bottom: 8px; text-align: center; font-weight: 700; }
   .auth-card .sub { color: var(--text-muted); font-size: 14px; text-align: center; margin-bottom: 24px; }
   .auth-card label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
   .auth-card input { width: 100%; padding: 12px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; outline: none; }
-  .auth-card input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); }
+  .auth-card input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(139,92,246,0.2); }
   .auth-card button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border-radius: 8px; font-weight: 600; font-size: 15px; }
   .auth-card button:hover { background: var(--primary-hover); }
   #auth-msg { font-size: 13px; text-align: center; margin-top: 14px; min-height: 20px; color: var(--success); font-weight: 500; }
@@ -79,11 +59,7 @@
 
   /* Dashboard */
   #screen-dashboard { overflow-y: auto; }
-  #screen-dashboard header { 
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-    padding: 16px 24px; background: var(--bg-panel); border-bottom: 1px solid var(--border-color); 
-    position: sticky; top: 0; z-index: 10; gap: 16px; box-shadow: var(--shadow-sm);
-  }
+  #screen-dashboard header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 16px 24px; background: var(--bg-panel); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 10; gap: 16px; box-shadow: var(--shadow-sm); }
   #screen-dashboard h1 { font-size: 20px; color: var(--primary); font-weight: 700; }
   .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   #user-email { font-size: 13px; color: var(--text-muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--bg-body); padding: 6px 12px; border-radius: 20px; }
@@ -91,20 +67,18 @@
   #btn-logout:hover { background: var(--bg-body); }
   #btn-new-project { background: var(--primary); color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; white-space: nowrap; box-shadow: var(--shadow-sm); }
   #btn-new-project:hover { background: var(--primary-hover); transform: translateY(-1px); }
-  
   #dashboard-main { padding: 24px; max-width: 1400px; margin: 0 auto; }
   #project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
   .project-card { background: var(--bg-panel); border-radius: 12px; overflow: hidden; cursor: pointer; border: 1px solid var(--border-color); transition: all 0.2s; position: relative; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
   .project-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary); }
-  .project-card .thumb { aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; color: rgba(255,255,255,0.9); background: var(--bg-body); position: relative; overflow: hidden;}
+  .project-card .thumb { aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; color: rgba(255,255,255,0.9); background: var(--bg-body); position: relative; overflow: hidden; }
   .project-card .thumb::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,0,0,0.2)); }
   .project-card .info { padding: 16px; flex: 1; z-index: 2; background: var(--bg-panel); }
   .project-card .name { font-weight: 600; font-size: 15px; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .project-card .meta { color: var(--text-muted); font-size: 13px; }
-  .project-card .delete-btn { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.5); color: #fff; font-weight: bold; opacity: 0; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); z-index: 3;}
+  .project-card .delete-btn { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,0.5); color: #fff; font-weight: bold; opacity: 0; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); z-index: 3; }
   .project-card:hover .delete-btn { opacity: 1; }
   .project-card .delete-btn:hover { background: var(--danger); transform: scale(1.1); }
-  
   #empty-state { color: var(--text-muted); text-align: center; padding: 80px 0; font-size: 15px; }
   #loading-state { color: var(--text-muted); text-align: center; padding: 60px 0; font-size: 15px; }
 
@@ -118,8 +92,8 @@
   .size-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   @media(max-width: 500px) { .size-grid { grid-template-columns: repeat(2, 1fr); } }
   .size-btn { padding: 16px 8px; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); text-align: center; font-size: 13px; font-weight: 500; color: var(--text-main); transition: all 0.2s; }
-  .size-btn:hover { border-color: var(--primary); background: rgba(139, 92, 246, 0.05); }
-  .size-btn.active { border-color: var(--primary); background: rgba(139, 92, 246, 0.1); color: var(--primary); font-weight: 700; }
+  .size-btn:hover { border-color: var(--primary); background: rgba(139,92,246,0.05); }
+  .size-btn.active { border-color: var(--primary); background: rgba(139,92,246,0.1); color: var(--primary); font-weight: 700; }
   .size-btn .preview { background: linear-gradient(135deg, #cbd5e1, #94a3b8); border-radius: 6px; margin: 0 auto 10px; box-shadow: var(--shadow-sm); }
   .size-btn .dim { color: var(--text-muted); font-size: 11px; margin-top: 4px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
@@ -130,15 +104,9 @@
   #btn-create-new:hover { background: var(--primary-hover); }
   .custom-size { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-  /* =========================================
-     WORKSPACE LAYOUT
-     ========================================= */
+  /* Workspace */
   #screen-workspace { display: flex; flex-direction: column; background: var(--bg-body); height: 100vh; height: 100dvh; overflow: hidden; position: relative; }
-  
-  .workspace-header { 
-    flex-shrink: 0; background: var(--bg-panel); border-bottom: 1px solid var(--border-color);
-    display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 16px; z-index: 20; box-shadow: var(--shadow-sm); min-height: 56px;
-  }
+  .workspace-header { flex-shrink: 0; background: var(--bg-panel); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 16px; z-index: 20; box-shadow: var(--shadow-sm); min-height: 56px; }
   .workspace-header .left, .workspace-header .center, .workspace-header .right { display: flex; align-items: center; gap: 8px; }
   .workspace-header button { padding: 8px 12px; border-radius: 8px; color: var(--text-main); font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
   .workspace-header button:hover:not(:disabled) { background: var(--bg-body); }
@@ -148,129 +116,85 @@
   #save-status { font-size: 12px; color: var(--text-muted); font-weight: 500; display: none; }
   .sep { color: var(--border-color); font-weight: 300; }
   #zoom-label { min-width: 48px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-  
   #btn-save { background: var(--primary); color: #fff !important; padding: 8px 20px !important; font-weight: 600; box-shadow: var(--shadow-sm); border-radius: 8px; }
   #btn-save:hover { background: var(--primary-hover); }
-  
   .dropdown { position: relative; }
   #btn-download { border: 1px solid var(--border-color); background: var(--bg-panel); border-radius: 8px; padding: 8px 16px !important; display: flex; align-items: center; gap: 6px; }
-  .dropdown-menu { position: absolute; top: calc(100% + 4px); right: 0; background: var(--bg-panel);
-    border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-lg);
-    min-width: 220px; z-index: 100; padding: 8px; }
-  .dropdown-menu button { display: flex; align-items: center; width: 100%; text-align: left; padding: 10px 14px;
-    font-size: 14px; border-radius: 8px; color: var(--text-main) !important; font-weight: 500; gap: 8px;}
+  .dropdown-menu { position: absolute; top: calc(100% + 4px); right: 0; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-lg); min-width: 220px; z-index: 100; padding: 8px; }
+  .dropdown-menu button { display: flex; align-items: center; width: 100%; text-align: left; padding: 10px 14px; font-size: 14px; border-radius: 8px; color: var(--text-main) !important; font-weight: 500; gap: 8px; }
   .dropdown-menu button:hover { background: var(--bg-body); }
   .mobile-divider { height: 1px; background: var(--border-color); margin: 6px 0; }
 
-  /* Vùng Main chia làm 3 cột (Tools - Canvas - Panel) */
   .workspace-main { flex: 1; display: flex; overflow: hidden; position: relative; width: 100%; }
-  
-  /* Toolbars Desktop */
-  .left-tools { width: 72px; background: var(--bg-panel); border-right: 1px solid var(--border-color);
-    display: flex; flex-direction: column; align-items: center; padding: 16px 0; gap: 12px; z-index: 10; overflow-y: auto; flex-shrink: 0; transition: transform 0.3s; }
-  .left-tools button { width: 56px; height: 56px; border-radius: 12px; font-size: 20px;
-    color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; gap: 4px;}
+  .left-tools { width: 72px; background: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; align-items: center; padding: 16px 0; gap: 12px; z-index: 10; overflow-y: auto; flex-shrink: 0; transition: transform 0.3s; }
+  .left-tools button { width: 56px; height: 56px; border-radius: 12px; font-size: 20px; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; gap: 4px; }
   .left-tools button svg { width: 24px; height: 24px; fill: currentColor; }
   .left-tools button span { font-size: 11px; font-weight: 500; }
-  .left-tools button:hover { background: rgba(139, 92, 246, 0.1); color: var(--primary); }
+  .left-tools button:hover { background: rgba(139,92,246,0.1); color: var(--primary); }
   .left-tools button.active { background: var(--primary); color: #fff; }
   
-  /* Vùng Canvas */
   .canvas-area { flex: 1; background: var(--canvas-bg); display: flex; overflow: hidden; position: relative; transition: all 0.3s; }
   #canvas-scroll { flex: 1; width: 100%; height: 100%; overflow: auto; display: flex; overscroll-behavior: contain; }
   #canvas-inner { margin: auto; padding: 40px; display: flex; align-items: center; justify-content: center; min-width: 100%; min-height: 100%; }
   #canvas-wrap { box-shadow: 0 4px 20px rgba(0,0,0,0.15); background: #fff; border-radius: 2px; }
   #c { display: block; }
 
-  /* Right Panel */
-  .right-panel { width: 320px; background: var(--bg-panel); border-left: 1px solid var(--border-color);
-    display: flex; flex-direction: column; overflow: hidden; z-index: 15; box-shadow: -4px 0 15px rgba(0,0,0,0.03); flex-shrink: 0; transition: right 0.3s; }
+  .right-panel { width: 320px; background: var(--bg-panel); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; overflow: hidden; z-index: 15; box-shadow: -4px 0 15px rgba(0,0,0,0.03); flex-shrink: 0; transition: right 0.3s; }
   .panel-mobile-header { display: none; }
-
-  #panel-empty, #panel-object { padding: 20px; overflow-y: auto; max-height: 60vh; flex-shrink: 0;}
+  #panel-empty, #panel-object { padding: 20px; overflow-y: auto; max-height: 60vh; flex-shrink: 0; }
   #panel-empty p { font-size: 14px; color: var(--text-muted); text-align: center; margin: 30px 0; }
   .field { margin-bottom: 16px; }
   .field label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
-  .field input[type=color] { width: 100%; height: 40px; border: 1px solid var(--border-color);
-    border-radius: 8px; cursor: pointer; padding: 4px; background: var(--bg-panel); }
+  .field input[type=color] { width: 100%; height: 40px; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; padding: 4px; background: var(--bg-panel); }
   .field input[type=number], .field select { width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
   .field input:focus, .field select:focus { border-color: var(--primary); }
   .field input[type=range] { width: 100%; accent-color: var(--primary); }
   .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
-  .btn-group button { flex: 1; min-width: 44px; padding: 8px; border: 1px solid var(--border-color); border-radius: 8px;
-    font-size: 14px; background: var(--bg-panel); color: var(--text-main); font-weight: 500; display: flex; align-items: center; justify-content: center;}
+  .btn-group button { flex: 1; min-width: 44px; padding: 8px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; background: var(--bg-panel); color: var(--text-main); font-weight: 500; display: flex; align-items: center; justify-content: center; }
   .btn-group button:hover { background: var(--bg-body); }
-  .btn-group button.active { background: rgba(139, 92, 246, 0.1); border-color: var(--primary); color: var(--primary); font-weight: 700; }
-  
+  .btn-group button.active { background: rgba(139,92,246,0.1); border-color: var(--primary); color: var(--primary); font-weight: 700; }
   .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
   .tab { padding: 10px 16px; font-size: 14px; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid transparent; }
   .tab:hover { color: var(--text-main); }
   .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-  .tab-content .field button { padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--bg-panel); color: var(--text-main); margin: 2px; font-weight: 500; width: calc(50% - 4px);}
+  .tab-content .field button { padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--bg-panel); color: var(--text-main); margin: 2px; font-weight: 500; width: calc(50% - 4px); }
   .tab-content .field button:hover { background: var(--bg-body); }
-  
   .layers { flex: 1; overflow-y: auto; min-height: 150px; border-top: 1px solid var(--border-color); padding: 16px; background: var(--bg-body); }
   .layers h3 { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
   #layer-list { display: flex; flex-direction: column; gap: 6px; }
-  .layer-item { display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 12px; background: var(--bg-panel); border-radius: 8px; cursor: pointer; font-size: 13px; gap: 8px; border: 1px solid transparent; transition: all 0.2s; }
+  .layer-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-panel); border-radius: 8px; cursor: pointer; font-size: 13px; gap: 8px; border: 1px solid transparent; transition: all 0.2s; }
   .layer-item:hover { border-color: var(--border-color); }
-  .layer-item.active { background: rgba(139, 92, 246, 0.08); border-color: var(--primary); }
+  .layer-item.active { background: rgba(139,92,246,0.08); border-color: var(--primary); }
   .layer-item .layer-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
   .layer-del { color: var(--text-muted); font-size: 14px; padding: 4px; border-radius: 4px; }
-  .layer-del:hover { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+  .layer-del:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
 
-  /* =========================================
-     FOCUS MODE (ẨN GIAO DIỆN)
-     ========================================= */
+  /* Focus Mode */
   #screen-workspace.focus-mode .workspace-header { display: none; }
   #screen-workspace.focus-mode .left-tools { display: none; }
   #screen-workspace.focus-mode #btn-show-ui { display: flex; }
-  
-  #btn-show-ui {
-    display: none; position: absolute; top: 16px; left: 16px; z-index: 100;
-    width: 44px; height: 44px; border-radius: 50%; background: var(--bg-panel);
-    box-shadow: var(--shadow-lg); color: var(--text-main); font-size: 20px;
-    align-items: center; justify-content: center; border: 1px solid var(--border-color);
-    opacity: 0.5; transition: opacity 0.2s;
-  }
+  #btn-show-ui { display: none; position: absolute; top: 16px; left: 16px; z-index: 100; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-panel); box-shadow: var(--shadow-lg); color: var(--text-main); font-size: 20px; align-items: center; justify-content: center; border: 1px solid var(--border-color); opacity: 0.5; transition: opacity 0.2s; }
   #btn-show-ui:hover { opacity: 1; }
 
-  /* =========================================
-     FLOATING TOOLBAR (CHUẨN CANVA)
-     ========================================= */
-  #floating-toolbar {
-    position: fixed; display: none; background: #1e293b; padding: 6px; border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3); z-index: 9999; gap: 2px; align-items: center;
-    color: white; transform: translateX(-50%);
-    border: 1px solid #334155;
-  }
-  #floating-toolbar button {
-    color: #cbd5e1; font-size: 14px; padding: 8px 10px; border-radius: 6px;
-    display: flex; align-items: center; justify-content: center; background: transparent; gap: 4px;
-  }
+  /* Floating Toolbar */
+  #floating-toolbar { position: fixed; display: none; background: #1e293b; padding: 6px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); z-index: 9999; gap: 2px; align-items: center; color: white; transform: translateX(-50%); border: 1px solid #334155; max-width: calc(100vw - 16px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  #floating-toolbar::-webkit-scrollbar { display: none; }
+  #floating-toolbar button { color: #cbd5e1; font-size: 14px; padding: 8px 10px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: transparent; gap: 4px; flex-shrink: 0; }
   #floating-toolbar button svg { width: 18px; height: 18px; fill: currentColor; }
   #floating-toolbar button:hover { background: #334155; color: white; }
   #floating-toolbar button#float-delete:hover { background: var(--danger); color: white; }
-  #floating-toolbar .divider { width: 1px; height: 20px; background: #475569; margin: 0 4px; }
-  #floating-toolbar input[type=color] { width: 24px; height: 24px; padding: 0; border: none; border-radius: 4px; cursor: pointer; background: transparent;}
+  #floating-toolbar .divider { width: 1px; height: 20px; background: #475569; margin: 0 4px; flex-shrink: 0; }
+  #floating-toolbar input[type=color] { width: 24px; height: 24px; padding: 0; border: none; border-radius: 4px; cursor: pointer; background: transparent; flex-shrink: 0; }
 
   /* Toast */
-  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-    background: #1f2937; color: #fff; padding: 12px 24px; border-radius: 30px;
-    font-size: 14px; font-weight: 500; z-index: 10000; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); max-width: 90vw; pointer-events: none; text-align: center; }
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 500; z-index: 10000; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: slideUp 0.3s cubic-bezier(0.16,1,0.3,1); max-width: 90vw; pointer-events: none; text-align: center; }
   .toast.error { background: var(--danger); }
   .toast.success { background: var(--success); }
   @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
-
   #btn-toggle-panel { display: none; background: var(--bg-body) !important; color: var(--text-main) !important; border: 1px solid var(--border-color); }
 
-  /* ==========================================
-     RESPONSIVE MOBILE (TỐI ƯU MAX DIỆN TÍCH)
-     ========================================== */
+  /* RESPONSIVE */
   @media (max-width: 768px) {
-    /* Dashboard Mobile */
     #screen-dashboard header { flex-direction: column; align-items: stretch; padding: 16px; gap: 12px; }
     .header-right { justify-content: space-between; }
     #user-email { max-width: 140px; font-size: 12px; }
@@ -279,70 +203,37 @@
     .project-card .info { padding: 12px; }
     .project-card .name { font-size: 14px; }
 
-    /* Workspace Header Mobile -> Gộp thành 1 hàng duy nhất */
     .workspace-header { padding: 0 12px; gap: 4px; height: 54px; }
     .workspace-header .left { flex: 1; justify-content: flex-start; }
     #project-name-input { width: 100%; text-align: left; font-size: 15px; padding-left: 8px; }
-    #save-status { display: none !important; } /* Ẩn chữ Đang lưu trên mobile cho gọn */
+    #save-status { display: none !important; }
+    .workspace-header .right { gap: 6px; margin-left: auto; }
+    #btn-save { padding: 8px 14px !important; font-size: 14px; border-radius: 8px; }
+    #btn-toggle-ui { padding: 8px !important; background: var(--bg-body) !important; border-radius: 8px; border: 1px solid var(--border-color); color: var(--text-main) !important; font-size: 18px; }
     
-    .workspace-header .right { gap: 8px; margin-left: auto; }
-    #btn-save { padding: 8px 16px !important; font-size: 14px; border-radius: 8px; }
-    #btn-toggle-ui { padding: 8px !important; background: var(--bg-body) !important; border-radius: 8px; border: 1px solid var(--border-color); color: var(--text-main) !important; font-size: 18px;}
-    
-    /* Workspace Main */
     .workspace-main { flex-direction: column; }
-    
-    /* Bottom Toolbar (Floating Pill) */
-    .left-tools { 
-      position: absolute; bottom: 12px; left: 12px; right: 12px; width: auto; height: 64px;
-      flex-direction: row; border: none; padding: 8px; overflow-x: auto; justify-content: flex-start; 
-      gap: 6px; z-index: 20; border-radius: 16px;
-      background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
-      scrollbar-width: none;
-    }
+    .left-tools { position: absolute; bottom: 12px; left: 12px; right: 12px; width: auto; height: 64px; flex-direction: row; border: none; padding: 8px; overflow-x: auto; justify-content: flex-start; gap: 6px; z-index: 20; border-radius: 16px; background: rgba(30,41,59,0.95); backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); scrollbar-width: none; }
     .left-tools::-webkit-scrollbar { display: none; }
-    .left-tools button { 
-      width: 52px; height: 48px; flex-shrink: 0; font-size: 16px; 
-      background: transparent; border-radius: 10px; flex-direction: column; gap: 2px;
-      color: #cbd5e1;
-    }
+    .left-tools button { width: 52px; height: 48px; flex-shrink: 0; font-size: 16px; background: transparent; border-radius: 10px; flex-direction: column; gap: 2px; color: #cbd5e1; }
     .left-tools button svg { width: 20px; height: 20px; }
     .left-tools button span { font-size: 10px; font-weight: 500; color: #94a3b8; }
     .left-tools button:active, .left-tools button.active { background: rgba(255,255,255,0.1); color: white; }
-    
-    .canvas-area { flex: 1; min-height: 0; padding-bottom: 80px; } /* Chừa chỗ cho bottom toolbar */
+    .canvas-area { flex: 1; min-height: 0; padding-bottom: 80px; }
     #canvas-inner { padding: 15px; }
 
-    /* Right Panel (Slide out) */
-    .right-panel {
-      position: absolute; right: -100%; top: 0; bottom: 0;
-      width: 85vw; max-width: 340px;
-      transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: -10px 0 30px rgba(0,0,0,0.15);
-      z-index: 50;
-    }
+    .right-panel { position: absolute; right: -100%; top: 0; bottom: 0; width: 85vw; max-width: 340px; transition: right 0.3s cubic-bezier(0.16,1,0.3,1); box-shadow: -10px 0 30px rgba(0,0,0,0.15); z-index: 50; }
     .right-panel.open { right: 0; }
-    
-    .panel-mobile-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 16px;
-      background: var(--bg-panel); color: var(--text-main);
-    }
+    .panel-mobile-header { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 16px; background: var(--bg-panel); color: var(--text-main); }
     #btn-close-panel { font-size: 20px; color: var(--text-muted); padding: 4px 8px; background: var(--bg-body); border-radius: 50%; }
     #panel-empty, #panel-object { max-height: calc(100vh - 180px); }
-
-    /* Focus mode adjustments */
     #screen-workspace.focus-mode .canvas-area { padding-bottom: 0; }
   }
 </style>
 </head>
 <body>
 
-<!-- Loading -->
 <div id="screen-loading" class="screen">Đang tải không gian làm việc...</div>
 
-<!-- Auth -->
 <div id="screen-auth" class="screen hidden">
   <div class="auth-card">
     <h1>Netizen Editor</h1>
@@ -354,7 +245,6 @@
   </div>
 </div>
 
-<!-- Dashboard -->
 <div id="screen-dashboard" class="screen hidden">
   <header>
     <h1>Netizen Editor</h1>
@@ -369,11 +259,10 @@
   <main id="dashboard-main">
     <div id="loading-state">Đang tải dự án...</div>
     <div id="project-grid"></div>
-    <div id="empty-state" class="hidden">Bạn chưa có thiết kế nào.<br><br><b>Nhấn “Tạo mới” để bắt đầu sáng tạo!</b></div>
+    <div id="empty-state" class="hidden">Bạn chưa có thiết kế nào.<br><br><b>Nhấn "Tạo mới" để bắt đầu sáng tạo!</b></div>
   </main>
 </div>
 
-<!-- Modal New Project -->
 <div id="modal-new" class="modal hidden">
   <div class="modal-content">
     <h2>Tạo thiết kế mới</h2>
@@ -393,7 +282,6 @@
   </div>
 </div>
 
-<!-- Workspace -->
 <div id="screen-workspace" class="screen hidden">
   <header class="workspace-header">
     <div class="left">
@@ -403,8 +291,6 @@
       <input id="project-name-input" type="text">
       <span id="save-status"></span>
     </div>
-    
-    <!-- Desktop: Undo/Redo/Zoom -->
     <div class="center desktop-only">
       <button id="btn-undo" title="Hoàn tác"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/></svg></button>
       <button id="btn-redo" title="Làm lại"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7"/></svg></button>
@@ -414,140 +300,80 @@
       <button id="btn-zoom-in">+</button>
       <button id="btn-fit" title="Vừa màn hình">Vừa màn hình</button>
     </div>
-
     <div class="right">
       <button id="btn-save">Lưu</button>
-      
-      <!-- Nút Tải xuống (Desktop) -->
       <div class="dropdown desktop-only">
         <button id="btn-download">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           Tải xuống
         </button>
         <div class="dropdown-menu hidden" id="download-menu">
-          <button data-format="png" data-quality="1" data-scale="2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            PNG chất lượng cao
-          </button>
-          <button data-format="jpeg" data-quality="0.92" data-scale="2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            JPG (nhẹ hơn)
-          </button>
+          <button data-format="png" data-quality="1" data-scale="2">🖼️ PNG chất lượng cao (2x)</button>
+          <button data-format="jpeg" data-quality="0.92" data-scale="2">📷 JPG (nhẹ hơn)</button>
+          <button data-format="png" data-quality="1" data-scale="1">📐 PNG đúng kích thước gốc</button>
         </div>
       </div>
-      
-      <!-- Menu 3 chấm (Chứa các nút Mobile + Admin) -->
       <div class="dropdown">
         <button id="btn-more-options" style="font-size: 20px; padding-bottom: 12px !important;">⋮</button>
         <div class="dropdown-menu hidden" id="more-menu" style="min-width: 200px;">
-          <!-- Mobile Only Options -->
           <div class="mobile-only" style="display: flex; flex-direction: column; gap: 2px;">
             <button id="mob-btn-undo">↶ Hoàn tác</button>
             <button id="mob-btn-redo">↷ Làm lại</button>
             <button id="mob-btn-fit">⛶ Vừa màn hình</button>
             <button id="mob-btn-download">📥 Tải xuống</button>
+            <button id="mob-btn-panel">⚙️ Thuộc tính</button>
             <div class="mobile-divider"></div>
           </div>
-          
           <button id="btn-save-template" class="hidden" style="color: var(--success) !important;">💾 Lưu làm Mẫu</button>
           <button id="btn-delete-project" style="color: var(--danger) !important;">🗑️ Xóa dự án này</button>
         </div>
       </div>
-
-      <!-- Nút Ẩn Giao Diện (Focus Mode) -->
       <button id="btn-toggle-ui" title="Ẩn giao diện" class="mobile-only" style="display: flex !important; align-items: center; justify-content: center;">
-         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
-      <button id="btn-toggle-panel" title="Bảng điều khiển" class="desktop-only">⚙️ Công cụ</button>
     </div>
   </header>
   
-  <!-- Nút nổi để thoát Focus Mode -->
   <button id="btn-show-ui" title="Hiện giao diện">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
   </button>
 
   <main class="workspace-main">
     <aside class="left-tools">
-      <button data-tool="text" title="Văn bản">
-        <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
-        <span>Văn bản</span>
-      </button>
-      <button data-tool="image" title="Tải ảnh lên">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        <span>Ảnh</span>
-      </button>
-      <button data-tool="rect" title="Hình chữ nhật">
-        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
-        <span>Hình CN</span>
-      </button>
-      <button data-tool="circle" title="Hình tròn">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
-        <span>Hình tròn</span>
-      </button>
-      <button data-tool="triangle" title="Tam giác">
-        <svg viewBox="0 0 24 24"><path d="M12 3L22 20H2L12 3z"/></svg>
-        <span>Tam giác</span>
-      </button>
-      <button data-tool="star" title="Ngôi sao">
-        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        <span>Ngôi sao</span>
-      </button>
-      <button data-tool="line" title="Đường kẻ">
-        <svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="currentColor" stroke-width="2"/></svg>
-        <span>Đường kẻ</span>
-      </button>
-      <button data-tool="statusbar" title="Thanh trạng thái">
-        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
-        <span>Status Bar</span>
-      </button>
+      <button data-tool="text" title="Văn bản"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span>Văn bản</span></button>
+      <button data-tool="image" title="Tải ảnh lên"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Ảnh</span></button>
+      <button data-tool="rect" title="Hình chữ nhật"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/></svg><span>Hình CN</span></button>
+      <button data-tool="circle" title="Hình tròn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg><span>Hình tròn</span></button>
+      <button data-tool="triangle" title="Tam giác"><svg viewBox="0 0 24 24"><path d="M12 3L22 20H2L12 3z"/></svg><span>Tam giác</span></button>
+      <button data-tool="star" title="Ngôi sao"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>Ngôi sao</span></button>
+      <button data-tool="line" title="Đường kẻ"><svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="currentColor" stroke-width="2"/></svg><span>Đường kẻ</span></button>
+      <button data-tool="statusbar" title="Thanh trạng thái"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg><span>Status Bar</span></button>
     </aside>
     
     <section class="canvas-area">
-      <div id="canvas-scroll">
-        <div id="canvas-inner">
-          <div id="canvas-wrap"><canvas id="c"></canvas></div>
-        </div>
-      </div>
+      <div id="canvas-scroll"><div id="canvas-inner"><div id="canvas-wrap"><canvas id="c"></canvas></div></div></div>
     </section>
     
     <aside class="right-panel" id="right-panel">
-      <div class="panel-mobile-header">
-        <span>Thuộc tính</span>
-        <button id="btn-close-panel">✕</button>
-      </div>
-
+      <div class="panel-mobile-header"><span>Thuộc tính</span><button id="btn-close-panel">✕</button></div>
       <div id="panel-empty">
         <p>Chọn một đối tượng trên bản vẽ để chỉnh sửa thuộc tính.</p>
-        <div class="field">
-          <label>Màu nền toàn trang</label>
-          <input type="color" id="bg-color" value="#ffffff">
-        </div>
+        <div class="field"><label>Màu nền toàn trang</label><input type="color" id="bg-color" value="#ffffff"></div>
       </div>
-      
       <div id="panel-object" class="hidden">
         <div class="tabs">
           <button data-tab="style" class="tab active">Kiểu</button>
           <button data-tab="arrange" class="tab">Lớp</button>
           <button data-tab="pos" class="tab">Vị trí</button>
         </div>
-        
         <div class="tab-content" data-tab-content="style">
-          <div class="field">
-            <label>Độ mờ: <span id="opacity-val">100</span>%</label>
-            <input type="range" id="obj-opacity" min="0" max="100" value="100">
-          </div>
-          <div class="field">
+          <div class="field"><label>Độ mờ: <span id="opacity-val">100</span>%</label><input type="range" id="obj-opacity" min="0" max="100" value="100"></div>
+          <div class="field" id="field-crop">
             <button id="btn-crop" style="width: 100%; background: #a855f7; color: white; padding: 10px; border-radius: 8px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 002 2h14"/><path d="M18 22V8a2 2 0 00-2-2H2"/></svg>
-              Cắt Ảnh
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 002 2h14"/><path d="M18 22V8a2 2 0 00-2-2H2"/></svg>Cắt Ảnh
             </button>
           </div>
-          <div class="field" id="field-color">
-            <label>Màu sắc</label>
-            <input type="color" id="obj-color" value="#3b82f6">
-          </div>
-          
+          <div class="field" id="field-color"><label>Màu sắc</label><input type="color" id="obj-color" value="#3b82f6"></div>
           <div id="text-fields" style="display:none">
             <div class="field">
               <label>Phông chữ</label>
@@ -572,10 +398,7 @@
                 </optgroup>
               </select>
             </div>
-            <div class="field">
-              <label>Cỡ chữ (Size)</label>
-              <input type="number" id="font-size" min="6" max="400" value="32">
-            </div>
+            <div class="field"><label>Cỡ chữ (Size)</label><input type="number" id="font-size" min="6" max="400" value="32"></div>
             <div class="field">
               <label>Định dạng</label>
               <div class="btn-group">
@@ -595,18 +418,10 @@
             </div>
           </div>
         </div>
-        
         <div class="tab-content hidden" data-tab-content="arrange">
-          <div class="field">
-            <button id="btn-forward">Lên một lớp</button>
-            <button id="btn-backward">Xuống một lớp</button>
-          </div>
-          <div class="field">
-            <button id="btn-front" style="width: 100%;">Lên trên cùng</button>
-            <button id="btn-back-layer" style="width: 100%;">Xuống dưới cùng</button>
-          </div>
+          <div class="field"><button id="btn-forward">Lên một lớp</button><button id="btn-backward">Xuống một lớp</button></div>
+          <div class="field"><button id="btn-front" style="width: 100%;">Lên trên cùng</button><button id="btn-back-layer" style="width: 100%;">Xuống dưới cùng</button></div>
         </div>
-        
         <div class="tab-content hidden" data-tab-content="pos">
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
             <div class="field"><label>X</label><input type="number" id="pos-x"></div>
@@ -617,7 +432,6 @@
           <div class="field"><label>Góc xoay (°)</label><input type="number" id="pos-angle"></div>
         </div>
       </div>
-      
       <div class="layers">
         <h3>Các lớp (Layers)</h3>
         <div id="layer-list"></div>
@@ -626,9 +440,7 @@
   </main>
 </div>
 
-<!-- Floating Toolbar (Canva Style) -->
 <div id="floating-toolbar" class="hidden">
-  <!-- Dành cho Text -->
   <div id="float-text-controls" class="hidden" style="display: flex; align-items: center; gap: 2px;">
     <select id="float-font" style="background: transparent; color: white; border: none; font-size: 13px; width: 80px; padding: 4px; outline: none;">
       <option value="Inter" style="color: black;">Inter</option>
@@ -646,50 +458,30 @@
     <input type="color" id="float-color" title="Màu sắc">
     <div class="divider"></div>
   </div>
-
-  <!-- Dành cho Shape/Image -->
   <div id="float-shape-controls" class="hidden" style="display: flex; align-items: center; gap: 2px;">
     <input type="color" id="float-shape-color" title="Màu sắc">
     <div class="divider"></div>
   </div>
-
-  <!-- Chung cho tất cả -->
-  <button id="float-duplicate" title="Nhân bản">
-    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
-  </button>
+  <button id="float-duplicate" title="Nhân bản"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg></button>
   <button id="float-lock" title="Khóa">
     <svg id="icon-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg>
     <svg id="icon-unlock" class="hidden" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 019.9-1"></path></svg>
   </button>
   <div class="divider"></div>
-  <button id="float-forward" title="Lên lớp">
-    <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-  </button>
-  <button id="float-backward" title="Xuống lớp">
-    <svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-  </button>
+  <button id="float-forward" title="Lên lớp"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <button id="float-backward" title="Xuống lớp"><svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button>
   <div class="divider"></div>
-  <button id="float-delete" title="Xóa">
-    <svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-  </button>
+  <button id="float-delete" title="Xóa"><svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
 </div>
 
 <input type="file" id="file-image" accept="image/*" style="display:none">
 
 <script>
-/* ============================================================
-   THAY THÔNG TIN SUPABASE CỦA BẠN
-   ============================================================ */
 const SUPABASE_URL = 'https://hltrwkihjihjfkweinqo.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_TQCg1LvbYL4A5OhVC3krGw_zDoaayCJ';
-
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
 fabric.Object.prototype.objectCaching = false;
 
-/* ============================================================
-   STATE
-   ============================================================ */
 const STORAGE_BUCKET = 'design-assets';
 const ADMIN_EMAIL = 'icloud.ngdachao@gmail.com';
 
@@ -702,8 +494,8 @@ const SIZE_PRESETS = [
   { name: 'Poster A3', w: 1123, h: 1587 },
   { name: 'YouTube Thumb', w: 1280, h: 720 },
   { name: 'Twitter Post', w: 1024, h: 512 },
-  { name: 'BiA', w: 828, h: 1792, template: 'bia-template' },
-  { name: 'BiV', w: 1080, h: 2400, template: 'biv-template' }
+  { name: 'BiA (Bio TikTok)', w: 828, h: 1792, template: 'bia-template' },
+  { name: 'BiV (Bio dọc)', w: 1080, h: 2400, template: 'biv-template' }
 ];
 
 let currentUser = null;
@@ -716,21 +508,13 @@ let isRestoring = false;
 let currentZoom = 1;
 let dirty = false;
 let saveTimer = null;
+let selectedPreset = null; // FIX: lưu preset được chọn
 
 const $ = (id) => document.getElementById(id);
 const uid = () => crypto.randomUUID();
 
-/* ============================================================
-   UTILS
-============================================================ */
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c =>
-    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function sanitizeFilename(s) {
-  return (s || 'design').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\w\- ]/g, '').trim() || 'design';
-}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function sanitizeFilename(s) { return (s || 'design').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\- ]/g, '').trim() || 'design'; }
 function toast(msg, type = '') {
   const el = document.createElement('div');
   el.className = 'toast ' + type;
@@ -738,63 +522,34 @@ function toast(msg, type = '') {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3000);
 }
-function hideAll() {
-  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
-}
+function hideAll() { document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden')); }
 
-/* ============================================================
-   FOCUS MODE (ẨN/HIỆN GIAO DIỆN)
-============================================================ */
+/* Focus mode */
 $('btn-toggle-ui').addEventListener('click', () => {
   $('screen-workspace').classList.add('focus-mode');
-  setTimeout(fitToScreen, 350); // Đợi animation xong thì fit lại canvas
+  setTimeout(fitToScreen, 350);
 });
 $('btn-show-ui').addEventListener('click', () => {
   $('screen-workspace').classList.remove('focus-mode');
   setTimeout(fitToScreen, 350);
 });
 
-/* ============================================================
-   MOBILE PANEL TOGGLE
-============================================================ */
-$('btn-toggle-panel').addEventListener('click', () => {
-  $('right-panel').classList.add('open');
-});
-$('btn-close-panel').addEventListener('click', () => {
-  $('right-panel').classList.remove('open');
-});
+/* Mobile panel */
+$('btn-close-panel').addEventListener('click', () => $('right-panel').classList.remove('open'));
 
-/* ============================================================
-   AUTH
-============================================================ */
+/* Auth */
 $('btn-send-link').addEventListener('click', async () => {
   const email = $('auth-email').value.trim();
   const msg = $('auth-msg');
   if (!email) { msg.textContent = 'Vui lòng nhập email'; msg.className = 'error'; return; }
-
   $('btn-send-link').disabled = true;
-  msg.textContent = 'Đang gửi...';
-  msg.className = '';
-
-  const { error } = await sb.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: window.location.origin + window.location.pathname }
-  });
-
+  msg.textContent = 'Đang gửi...'; msg.className = '';
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
   $('btn-send-link').disabled = false;
-
-  if (error) {
-    msg.textContent = 'Lỗi: ' + error.message;
-    msg.className = 'error';
-  } else {
-    msg.textContent = '✓ Đã gửi! Vui lòng kiểm tra Email (cả mục Spam).';
-    msg.className = '';
-  }
+  if (error) { msg.textContent = 'Lỗi: ' + error.message; msg.className = 'error'; }
+  else { msg.textContent = '✓ Đã gửi! Vui lòng kiểm tra Email (cả mục Spam).'; msg.className = ''; }
 });
-
-$('auth-email').addEventListener('keydown', e => {
-  if (e.key === 'Enter') $('btn-send-link').click();
-});
+$('auth-email').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-send-link').click(); });
 
 $('btn-logout').addEventListener('click', async () => {
   if (canvas && currentProject) await saveCurrentProject(true);
@@ -805,18 +560,12 @@ $('btn-logout').addEventListener('click', async () => {
 sb.auth.onAuthStateChange((event, session) => {
   currentUser = session?.user ?? null;
   $('screen-loading').classList.add('hidden');
-
   if (currentUser) {
     if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
       $('user-email').textContent = currentUser.email || '';
       $('user-email').title = currentUser.email || '';
-      
-      if (currentUser.email === ADMIN_EMAIL) {
-        $('btn-save-template').classList.remove('hidden');
-      } else {
-        $('btn-save-template').classList.add('hidden');
-      }
-      
+      if (currentUser.email === ADMIN_EMAIL) $('btn-save-template').classList.remove('hidden');
+      else $('btn-save-template').classList.add('hidden');
       showDashboard();
     }
   } else {
@@ -829,47 +578,31 @@ sb.auth.onAuthStateChange((event, session) => {
   }
 });
 
-/* ============================================================
-   DASHBOARD
-============================================================ */
+/* Dashboard */
 async function showDashboard() {
   hideAll();
   $('screen-dashboard').classList.remove('hidden');
   await loadProjects();
 }
-
 async function loadProjects() {
   $('loading-state').classList.remove('hidden');
   $('project-grid').innerHTML = '';
   $('empty-state').classList.add('hidden');
-
-  const { data, error } = await sb
-    .from('projects')
-    .select('id, name, width, height, background, updated_at')
-    .order('updated_at', { ascending: false });
-
+  const { data, error } = await sb.from('projects').select('id, name, width, height, background, updated_at').order('updated_at', { ascending: false });
   $('loading-state').classList.add('hidden');
-
-  if (error) {
-    toast('Lỗi tải dự án: ' + error.message, 'error');
-    return;
-  }
+  if (error) { toast('Lỗi tải dự án: ' + error.message, 'error'); return; }
   projects = data || [];
   renderDashboard();
 }
-
 function renderDashboard() {
   const grid = $('project-grid'), empty = $('empty-state');
   grid.innerHTML = '';
-
   if (!projects.length) { empty.classList.remove('hidden'); return; }
   empty.classList.add('hidden');
-
   projects.forEach(p => {
     const card = document.createElement('div');
     card.className = 'project-card';
     const bg = p.background || '#e5e7eb';
-    
     card.innerHTML = `
       <div class="thumb" style="background:linear-gradient(135deg, ${bg} 0%, #cbd5e1 100%)">
         <span style="text-shadow: 0 2px 4px rgba(0,0,0,0.2); color: #fff;">${escapeHtml((p.name || '?')[0].toUpperCase())}</span>
@@ -879,11 +612,7 @@ function renderDashboard() {
         <div class="meta">${p.width} × ${p.height} px</div>
       </div>
       <button class="delete-btn" title="Xóa">✕</button>`;
-
-    card.addEventListener('click', (e) => {
-      if (e.target.classList.contains('delete-btn')) return;
-      openProject(p.id);
-    });
+    card.addEventListener('click', (e) => { if (e.target.classList.contains('delete-btn')) return; openProject(p.id); });
     card.querySelector('.delete-btn').addEventListener('click', async (e) => {
       e.stopPropagation();
       if (!confirm(`Xóa dự án "${p.name}"?`)) return;
@@ -896,14 +625,12 @@ function renderDashboard() {
   });
 }
 
-/* ============================================================
-   NEW PROJECT MODAL
-============================================================ */
+/* New project modal */
 $('btn-new-project').addEventListener('click', () => {
   $('modal-new').classList.remove('hidden');
   $('new-name').value = '';
   $('new-name').focus();
-
+  selectedPreset = null;
   const presets = $('size-presets');
   presets.innerHTML = '';
   SIZE_PRESETS.forEach((s, i) => {
@@ -912,11 +639,11 @@ $('btn-new-project').addEventListener('click', () => {
     if (aspect >= 1) { pw = 60; ph = 60 / aspect; } else { ph = 60; pw = 60 * aspect; }
     const btn = document.createElement('button');
     btn.className = 'size-btn';
-    btn.innerHTML = `<div class="preview" style="width:${pw}px;height:${ph}px"></div>
-      <div>${s.name}</div><div class="dim">${s.w}×${s.h}</div>`;
+    btn.innerHTML = `<div class="preview" style="width:${pw}px;height:${ph}px"></div><div>${s.name}</div><div class="dim">${s.w}×${s.h}</div>`;
     btn.addEventListener('click', () => {
       $('custom-w').value = s.w;
       $('custom-h').value = s.h;
+      selectedPreset = s; // FIX: lưu preset
       document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
     });
@@ -924,48 +651,32 @@ $('btn-new-project').addEventListener('click', () => {
     if (i === 0) btn.click();
   });
 });
-
 $('btn-cancel-new').addEventListener('click', () => $('modal-new').classList.add('hidden'));
 
 $('btn-create-new').addEventListener('click', async () => {
   const name = $('new-name').value.trim() || 'Thiết kế chưa đặt tên';
   const w = parseInt($('custom-w').value) || 1080;
   const h = parseInt($('custom-h').value) || 1080;
-
   $('btn-create-new').disabled = true;
 
-  const selectedPreset = SIZE_PRESETS.find(s => s.w === w && s.h === h && s.name.includes(name));
+  // FIX: dùng selectedPreset đã lưu thay vì tìm theo tên
   let templateData = null;
-
-  if (selectedPreset && selectedPreset.templateDb) {
-    const { data: tpl } = await sb.from('templates')
-      .select('data')
-      .eq('name', selectedPreset.templateDb)
-      .single();
+  if (selectedPreset && selectedPreset.template) {
+    const { data: tpl } = await sb.from('templates').select('data').eq('name', selectedPreset.template).single();
     if (tpl && tpl.data) templateData = tpl.data;
   }
 
-  const { data, error } = await sb
-    .from('projects')
-    .insert({ name, width: w, height: h, user_id: currentUser.id, data: templateData })
-    .select()
-    .single();
-
+  const { data, error } = await sb.from('projects').insert({ name, width: w, height: h, user_id: currentUser.id, data: templateData }).select().single();
   $('btn-create-new').disabled = false;
-
   if (error) { toast('Lỗi tạo dự án: ' + error.message, 'error'); return; }
-
   $('modal-new').classList.add('hidden');
   await openProject(data.id);
 });
 
-/* ============================================================
-   OPEN PROJECT
-============================================================ */
+/* Open project */
 async function openProject(id) {
   const { data: p, error } = await sb.from('projects').select('*').eq('id', id).single();
   if (error || !p) { toast('Không tìm thấy dự án', 'error'); return; }
-
   currentProject = p;
   hideAll();
   $('screen-workspace').classList.remove('hidden');
@@ -973,10 +684,8 @@ async function openProject(id) {
   $('save-status').textContent = '';
   $('bg-color').value = p.background || '#ffffff';
   dirty = false;
-
   initCanvas(p);
 }
-
 function backToDashboard() {
   if (dirty && !confirm('Có thay đổi chưa lưu. Rời đi vẫn tiếp tục?')) return;
   if (canvas) { canvas.dispose(); canvas = null; }
@@ -985,38 +694,24 @@ function backToDashboard() {
   $('screen-dashboard').classList.remove('hidden');
   loadProjects();
 }
-
 $('btn-back').addEventListener('click', async () => {
   if (dirty) await saveCurrentProject(true);
   backToDashboard();
 });
 
-/* ============================================================
-   CANVAS & SMART GUIDES
-============================================================ */
+/* Canvas init */
 function initCanvas(project) {
   const el = $('c');
   el.width = project.width;
   el.height = project.height;
-
-  canvas = new fabric.Canvas('c', {
-    width: project.width,
-    height: project.height,
-    backgroundColor: project.background || '#ffffff',
-    preserveObjectStacking: true,
-    selection: true,
-    enableRetinaScaling: false
-  });
-  
+  canvas = new fabric.Canvas('c', { width: project.width, height: project.height, backgroundColor: project.background || '#ffffff', preserveObjectStacking: true, selection: true, enableRetinaScaling: false });
   enableSmartGuides(canvas);
-
   history = []; historyIndex = -1;
   isRestoring = true;
 
   if (project.data) {
     canvas.loadFromJSON(project.data, () => {
       const loadPromises = [];
-
       if (canvas.backgroundImage) {
         loadPromises.push(new Promise(resolve => {
           const bgSrc = canvas.backgroundImage.getSrc();
@@ -1024,7 +719,6 @@ function initCanvas(project) {
           canvas.backgroundImage.setSrc(bgSrc, () => resolve(), { crossOrigin: 'anonymous' });
         }));
       }
-
       canvas.getObjects().forEach(obj => {
         if (obj.type === 'image') {
           const imgSrc = obj.getSrc();
@@ -1033,26 +727,23 @@ function initCanvas(project) {
             loadPromises.push(new Promise(resolve => {
               obj.setSrc(imgSrc, () => {
                 obj.set({ angle: savedAngle, scaleX: savedScaleX, scaleY: savedScaleY, left: savedLeft, top: savedTop });
-                obj.setCoords();
-                resolve();
+                obj.setCoords(); resolve();
               }, { crossOrigin: 'anonymous' });
             }));
           }
         }
       });
-
       Promise.all(loadPromises).then(() => {
-        canvas.calcOffset();
-        canvas.renderAll();
+        canvas.calcOffset(); canvas.renderAll();
         isRestoring = false;
-        saveHistory(); refreshLayers(); updateObjectPanel();
-        updateFloatingToolbar();
-        setTimeout(fitToScreen, 200); 
+        saveHistory(); refreshLayers(); updateObjectPanel(); updateFloatingToolbar();
+        setTimeout(fitToScreen, 200);
       });
     });
   } else {
     isRestoring = false;
-    if (project.name.includes('Bi') || (project.width === 828 && project.height === 1792 && project.name.includes('A'))) {
+    // FIX: chỉ apply template theo kích thước, không theo tên
+    if ((project.width === 828 && project.height === 1792) || (project.width === 1080 && project.height === 2400)) {
       applyTikTokTemplate();
     } else {
       saveHistory();
@@ -1063,16 +754,13 @@ function initCanvas(project) {
   canvas.on('selection:created', () => { updateObjectPanel(); refreshLayers(); updateFloatingToolbar(); });
   canvas.on('selection:updated', () => { updateObjectPanel(); refreshLayers(); updateFloatingToolbar(); });
   canvas.on('selection:cleared', () => { updateObjectPanel(); refreshLayers(); $('floating-toolbar').classList.add('hidden'); });
-  
   canvas.on('object:moving', updateFloatingToolbar);
   canvas.on('object:scaling', updateFloatingToolbar);
   canvas.on('object:rotating', updateFloatingToolbar);
   canvas.on('object:modified', () => {
     if (!isRestoring) { saveHistory(); markUnsaved(); }
-    updateObjectPanel();
-    updateFloatingToolbar();
+    updateObjectPanel(); updateFloatingToolbar();
   });
-  
   $('canvas-scroll').addEventListener('scroll', updateFloatingToolbar);
 
   canvas.on('mouse:wheel', function(opt) {
@@ -1085,162 +773,97 @@ function initCanvas(project) {
     currentZoom = zoom;
     $('zoom-label').textContent = Math.round(zoom * 100) + '%';
     updateFloatingToolbar();
-    opt.e.preventDefault();
-    opt.e.stopPropagation();
+    opt.e.preventDefault(); opt.e.stopPropagation();
   });
-
   canvas.on('mouse:dblclick', (e) => {
     const obj = e.target;
-    if (obj && obj.type === 'group') {
-      obj.toActiveSelection();
-      canvas.requestRenderAll();
-      toast('Đã tách nhóm!', 'success');
-      updateFloatingToolbar();
-    }
+    if (obj && obj.type === 'group') { obj.toActiveSelection(); canvas.requestRenderAll(); toast('Đã tách nhóm!', 'success'); updateFloatingToolbar(); }
   });
 }
+window.addEventListener('resize', () => { if (canvas) { canvas.calcOffset(); fitToScreen(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && canvas) { canvas.calcOffset(); fitToScreen(); } });
 
-window.addEventListener('resize', () => {
-  if (canvas) {
-    canvas.calcOffset();
-    fitToScreen();
-  }
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && canvas) {
-    canvas.calcOffset();
-    fitToScreen();
-  }
-});
-
+/* Smart guides */
 function enableSmartGuides(c) {
   const ctx = c.contextTop;
   let lines = [];
   const snapThreshold = 8;
-
   c.on('object:moving', function(e) {
     const obj = e.target;
     if (!obj) return;
     c.clearContext(c.contextTop);
     lines = [];
-
     const zoom = c.getZoom();
     const canvasW = currentProject ? currentProject.width : c.width / zoom;
     const canvasH = currentProject ? currentProject.height : c.height / zoom;
-
     const objBox = obj.getBoundingRect();
     let targetsX = [0, canvasW / 2, canvasW];
     let targetsY = [0, canvasH / 2, canvasH];
-
     c.getObjects().forEach(o => {
       if (o === obj || o.type === 'activeSelection') return;
       const b = o.getBoundingRect();
       targetsX.push(b.left, b.left + b.width / 2, b.left + b.width);
       targetsY.push(b.top, b.top + b.height / 2, b.top + b.height);
     });
-
     const objXPoints = [objBox.left, objBox.left + objBox.width / 2, objBox.left + objBox.width];
     const objYPoints = [objBox.top, objBox.top + objBox.height / 2, objBox.top + objBox.height];
-
     let bestSnapX = { dist: snapThreshold / zoom, target: null, objPoint: null };
     let bestSnapY = { dist: snapThreshold / zoom, target: null, objPoint: null };
-
-    for (let i = 0; i < objXPoints.length; i++) {
-      for (let j = 0; j < targetsX.length; j++) {
-        const dist = Math.abs(objXPoints[i] - targetsX[j]);
-        if (dist < bestSnapX.dist) bestSnapX = { dist, target: targetsX[j], objPoint: objXPoints[i] };
-      }
+    for (let i = 0; i < objXPoints.length; i++) for (let j = 0; j < targetsX.length; j++) {
+      const dist = Math.abs(objXPoints[i] - targetsX[j]);
+      if (dist < bestSnapX.dist) bestSnapX = { dist, target: targetsX[j], objPoint: objXPoints[i] };
     }
-    for (let i = 0; i < objYPoints.length; i++) {
-      for (let j = 0; j < targetsY.length; j++) {
-        const dist = Math.abs(objYPoints[i] - targetsY[j]);
-        if (dist < bestSnapY.dist) bestSnapY = { dist, target: targetsY[j], objPoint: objYPoints[i] };
-      }
+    for (let i = 0; i < objYPoints.length; i++) for (let j = 0; j < targetsY.length; j++) {
+      const dist = Math.abs(objYPoints[i] - targetsY[j]);
+      if (dist < bestSnapY.dist) bestSnapY = { dist, target: targetsY[j], objPoint: objYPoints[i] };
     }
-
-    if (bestSnapX.target !== null) {
-      obj.left += (bestSnapX.target - bestSnapX.objPoint);
-      lines.push({ x1: bestSnapX.target, y1: 0, x2: bestSnapX.target, y2: canvasH, type: 'v' });
-    }
-    if (bestSnapY.target !== null) {
-      obj.top += (bestSnapY.target - bestSnapY.objPoint);
-      lines.push({ x1: 0, y1: bestSnapY.target, x2: canvasW, y2: bestSnapY.target, type: 'h' });
-    }
+    if (bestSnapX.target !== null) { obj.left += (bestSnapX.target - bestSnapX.objPoint); lines.push({ x1: bestSnapX.target, y1: 0, x2: bestSnapX.target, y2: canvasH, type: 'v' }); }
+    if (bestSnapY.target !== null) { obj.top += (bestSnapY.target - bestSnapY.objPoint); lines.push({ x1: 0, y1: bestSnapY.target, x2: canvasW, y2: bestSnapY.target, type: 'h' }); }
     if (bestSnapX.target !== null || bestSnapY.target !== null) obj.setCoords();
   });
-
-  c.on('mouse:up', function() {
-    lines = [];
-    c.clearContext(c.contextTop);
-    c.requestRenderAll();
-  });
-
+  c.on('mouse:up', function() { lines = []; c.clearContext(c.contextTop); c.requestRenderAll(); });
   c.on('after:render', function() {
     if (lines.length > 0) {
       ctx.save();
       const zoom = c.getZoom();
       lines.forEach(line => {
         ctx.beginPath();
-        if (line.type === 'v') {
-          ctx.moveTo(line.x1 * zoom, 0);
-          ctx.lineTo(line.x1 * zoom, c.getHeight());
-        } else {
-          ctx.moveTo(0, line.y1 * zoom);
-          ctx.lineTo(c.getWidth(), line.y1 * zoom);
-        }
-        ctx.strokeStyle = '#8b5cf6'; 
-        ctx.lineWidth = 1.5; 
-        ctx.setLineDash([6, 4]); 
-        ctx.stroke();
+        if (line.type === 'v') { ctx.moveTo(line.x1 * zoom, 0); ctx.lineTo(line.x1 * zoom, c.getHeight()); }
+        else { ctx.moveTo(0, line.y1 * zoom); ctx.lineTo(c.getWidth(), line.y1 * zoom); }
+        ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.stroke();
       });
       ctx.restore();
     }
   });
 }
 
-/* ============================================================
-   FLOATING TOOLBAR LOGIC (CHUẨN CANVA)
-============================================================ */
+/* Floating toolbar */
 const floatingToolbar = $('floating-toolbar');
-
 function updateFloatingToolbar() {
   if (!canvas) return;
   const activeObj = canvas.getActiveObject();
-  if (!activeObj || activeObj.isEditing) {
-    floatingToolbar.classList.add('hidden');
-    return;
-  }
-
-  const coords = activeObj.oCoords.mt; // Middle Top
+  if (!activeObj || activeObj.isEditing) { floatingToolbar.classList.add('hidden'); return; }
+  const coords = activeObj.oCoords.mt;
   const canvasRect = canvas.upperCanvasEl.getBoundingClientRect();
-
   let left = canvasRect.left + coords.x;
-  let top = canvasRect.top + coords.y - 55; // Cách 55px lên trên
-
-  // Nếu object ở quá cao, đặt thanh toolbar xuống dưới
-  if (top < 60) {
-    const bottomCoords = activeObj.oCoords.mb; // Middle Bottom
-    top = canvasRect.top + bottomCoords.y + 10;
-  }
-
+  let top = canvasRect.top + coords.y - 55;
+  if (top < 60) { const bottomCoords = activeObj.oCoords.mb; top = canvasRect.top + bottomCoords.y + 10; }
+  // FIX: clamp vào viewport trên mobile
+  const toolbarW = floatingToolbar.offsetWidth || 300;
+  const halfW = toolbarW / 2;
+  left = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, left));
+  if (top < 8) top = 8;
+  if (top > window.innerHeight - 60) top = window.innerHeight - 60;
   floatingToolbar.style.left = `${left}px`;
   floatingToolbar.style.top = `${top}px`;
   floatingToolbar.classList.remove('hidden');
-  
+
   const isLocked = activeObj.lockMovementX;
-  if (isLocked) {
-    $('icon-lock').classList.add('hidden');
-    $('icon-unlock').classList.remove('hidden');
-    $('float-lock').title = 'Mở khóa';
-  } else {
-    $('icon-lock').classList.remove('hidden');
-    $('icon-unlock').classList.add('hidden');
-    $('float-lock').title = 'Khóa';
-  }
+  if (isLocked) { $('icon-lock').classList.add('hidden'); $('icon-unlock').classList.remove('hidden'); $('float-lock').title = 'Mở khóa'; }
+  else { $('icon-lock').classList.remove('hidden'); $('icon-unlock').classList.add('hidden'); $('float-lock').title = 'Khóa'; }
 
   const isText = ['textbox','i-text','text'].includes(activeObj.type);
   const isImage = activeObj.type === 'image';
-  
   if (isText) {
     $('float-text-controls').classList.remove('hidden');
     $('float-shape-controls').classList.add('hidden');
@@ -1252,130 +875,55 @@ function updateFloatingToolbar() {
     $('float-underline').style.color = activeObj.underline ? 'var(--primary)' : '#cbd5e1';
   } else {
     $('float-text-controls').classList.add('hidden');
-    if (isImage) {
-      $('float-shape-controls').classList.add('hidden');
-    } else {
-      $('float-shape-controls').classList.remove('hidden');
-      $('float-shape-color').value = normalizeColor(activeObj.fill || '#000000');
-    }
+    if (isImage) $('float-shape-controls').classList.add('hidden');
+    else { $('float-shape-controls').classList.remove('hidden'); $('float-shape-color').value = normalizeColor(activeObj.fill || '#000000'); }
   }
 }
 
-$('float-font').addEventListener('change', (e) => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  o.set('fontFamily', e.target.value);
-  if (document.fonts) document.fonts.load(`${o.fontSize || 32}px "${e.target.value}"`);
-  canvas.renderAll(); saveHistory(); markUnsaved(); updateObjectPanel();
-});
-$('float-font-size').addEventListener('change', (e) => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  o.set('fontSize', parseInt(e.target.value) || 12);
-  canvas.renderAll(); saveHistory(); markUnsaved(); updateObjectPanel();
-});
-$('float-color').addEventListener('input', (e) => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  o.set('fill', e.target.value); canvas.renderAll();
-});
+$('float-font').addEventListener('change', (e) => { const o = canvas.getActiveObject(); if (!o) return; o.set('fontFamily', e.target.value); if (document.fonts) document.fonts.load(`${o.fontSize || 32}px "${e.target.value}"`); canvas.renderAll(); saveHistory(); markUnsaved(); updateObjectPanel(); });
+$('float-font-size').addEventListener('change', (e) => { const o = canvas.getActiveObject(); if (!o) return; o.set('fontSize', parseInt(e.target.value) || 12); canvas.renderAll(); saveHistory(); markUnsaved(); updateObjectPanel(); });
+$('float-color').addEventListener('input', (e) => { const o = canvas.getActiveObject(); if (!o) return; o.set('fill', e.target.value); canvas.renderAll(); });
 $('float-color').addEventListener('change', () => { saveHistory(); markUnsaved(); updateObjectPanel(); });
-
-$('float-bold').addEventListener('click', () => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  o.set('fontWeight', o.fontWeight === 'bold' ? 'normal' : 'bold'); 
-  canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar(); updateObjectPanel();
-});
-$('float-italic').addEventListener('click', () => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  o.set('fontStyle', o.fontStyle === 'italic' ? 'normal' : 'italic'); 
-  canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar(); updateObjectPanel();
-});
-$('float-underline').addEventListener('click', () => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  o.set('underline', !o.underline); 
-  canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar(); updateObjectPanel();
-});
-
-$('float-shape-color').addEventListener('input', (e) => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  o.set('fill', e.target.value); canvas.renderAll();
-});
+$('float-bold').addEventListener('click', () => { const o = canvas.getActiveObject(); if (!o) return; o.set('fontWeight', o.fontWeight === 'bold' ? 'normal' : 'bold'); canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar(); updateObjectPanel(); });
+$('float-italic').addEventListener('click', () => { const o = canvas.getActiveObject(); if (!o) return; o.set('fontStyle', o.fontStyle === 'italic' ? 'normal' : 'italic'); canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar(); updateObjectPanel(); });
+$('float-underline').addEventListener('click', () => { const o = canvas.getActiveObject(); if (!o) return; o.set('underline', !o.underline); canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar(); updateObjectPanel(); });
+$('float-shape-color').addEventListener('input', (e) => { const o = canvas.getActiveObject(); if (!o) return; o.set('fill', e.target.value); canvas.renderAll(); });
 $('float-shape-color').addEventListener('change', () => { saveHistory(); markUnsaved(); updateObjectPanel(); });
-
-$('float-duplicate').addEventListener('click', () => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  o.clone(c => {
-    c.set({ left: (o.left || 0) + 24, top: (o.top || 0) + 24 });
-    canvas.add(c); canvas.setActiveObject(c); canvas.renderAll();
-    saveHistory(); markUnsaved(); updateFloatingToolbar();
-  });
-});
-
-$('float-lock').addEventListener('click', () => {
-  const o = canvas.getActiveObject(); if (!o) return;
-  const isLocked = o.lockMovementX;
-  o.set({
-    lockMovementX: !isLocked, lockMovementY: !isLocked,
-    lockRotation: !isLocked, lockScalingX: !isLocked, lockScalingY: !isLocked,
-    hasControls: isLocked, selectable: true
-  });
-  canvas.renderAll(); updateFloatingToolbar(); saveHistory(); markUnsaved();
-});
-
+$('float-duplicate').addEventListener('click', () => { const o = canvas.getActiveObject(); if (!o) return; o.clone(c => { c.set({ left: (o.left || 0) + 24, top: (o.top || 0) + 24 }); canvas.add(c); canvas.setActiveObject(c); canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar(); }); });
+$('float-lock').addEventListener('click', () => { const o = canvas.getActiveObject(); if (!o) return; const isLocked = o.lockMovementX; o.set({ lockMovementX: !isLocked, lockMovementY: !isLocked, lockRotation: !isLocked, lockScalingX: !isLocked, lockScalingY: !isLocked, hasControls: isLocked, selectable: true }); canvas.renderAll(); updateFloatingToolbar(); saveHistory(); markUnsaved(); });
 $('float-forward').addEventListener('click', () => { const o = canvas.getActiveObject(); if (o) { canvas.bringForward(o); canvas.renderAll(); saveHistory(); markUnsaved(); }});
 $('float-backward').addEventListener('click', () => { const o = canvas.getActiveObject(); if (o) { canvas.sendBackwards(o); canvas.renderAll(); saveHistory(); markUnsaved(); }});
-
 $('float-delete').addEventListener('click', (e) => {
-  e.preventDefault();
-  e.stopPropagation();
+  e.preventDefault(); e.stopPropagation();
   const activeObj = canvas.getActiveObject();
   if (activeObj) {
-    if (activeObj.type === 'activeSelection') {
-      activeObj.forEachObject(o => canvas.remove(o));
-      canvas.discardActiveObject();
-    } else {
-      canvas.remove(activeObj);
-    }
-    floatingToolbar.classList.add('hidden');
-    canvas.requestRenderAll();
+    if (activeObj.type === 'activeSelection') { activeObj.forEachObject(o => canvas.remove(o)); canvas.discardActiveObject(); }
+    else canvas.remove(activeObj);
+    floatingToolbar.classList.add('hidden'); canvas.requestRenderAll();
     saveHistory(); markUnsaved(); updateObjectPanel(); refreshLayers();
   }
 });
 
-/* ============================================================
-   CÁC HÀM XỬ LÝ KHÁC
-============================================================ */
+/* Template */
 function applyTikTokTemplate() {
-  const bgUrl = 'https://hltrwkihjihjfkweinqo.supabase.co/storage/v1/object/public/design-assets/tiktok-bg.jpg'; 
+  const bgUrl = 'https://hltrwkihjihjfkweinqo.supabase.co/storage/v1/object/public/design-assets/tiktok-bg.jpg';
   fabric.Image.fromURL(bgUrl, (img) => {
     const scale = Math.max(canvas.getWidth() / img.width, canvas.getHeight() / img.height);
     img.set({ scaleX: scale, scaleY: scale, originX: 'center', originY: 'center', left: canvas.getWidth() / 2, top: canvas.getHeight() / 2 });
     canvas.setBackgroundImage(img, () => canvas.renderAll());
   }, { crossOrigin: 'anonymous' });
-
-  const titleText = new fabric.Textbox('Nhập tiêu đề video của bạn', {
-    left: canvas.getWidth() / 2, top: canvas.getHeight() - 500, originX: 'center',
-    fontFamily: 'Inter', fontSize: 80, fontWeight: 'bold', fill: '#ffffff',
-    textAlign: 'center', width: 900, shadow: 'rgba(0,0,0,0.8) 0px 4px 15px', splitByGrapheme: true
-  });
-  const btnBg = new fabric.Rect({
-    width: 400, height: 110, fill: '#ff0050', rx: 55, ry: 55,
-    left: canvas.getWidth() / 2, top: canvas.getHeight() - 250, originX: 'center', originY: 'center', shadow: 'rgba(0,0,0,0.5) 0px 4px 10px'
-  });
-  const btnText = new fabric.Textbox('Theo dõi ngay', {
-    left: canvas.getWidth() / 2, top: canvas.getHeight() - 250, originX: 'center', originY: 'center',
-    fontFamily: 'Inter', fontSize: 45, fontWeight: 'bold', fill: '#ffffff', textAlign: 'center', width: 400, splitByGrapheme: true
-  });
+  const titleText = new fabric.Textbox('Nhập tiêu đề video của bạn', { left: canvas.getWidth() / 2, top: canvas.getHeight() - 500, originX: 'center', fontFamily: 'Inter', fontSize: 80, fontWeight: 'bold', fill: '#ffffff', textAlign: 'center', width: 900, shadow: 'rgba(0,0,0,0.8) 0px 4px 15px', splitByGrapheme: true });
+  const btnBg = new fabric.Rect({ width: 400, height: 110, fill: '#ff0050', rx: 55, ry: 55, left: canvas.getWidth() / 2, top: canvas.getHeight() - 250, originX: 'center', originY: 'center', shadow: 'rgba(0,0,0,0.5) 0px 4px 10px' });
+  const btnText = new fabric.Textbox('Theo dõi ngay', { left: canvas.getWidth() / 2, top: canvas.getHeight() - 250, originX: 'center', originY: 'center', fontFamily: 'Inter', fontSize: 45, fontWeight: 'bold', fill: '#ffffff', textAlign: 'center', width: 400, splitByGrapheme: true });
   canvas.add(titleText, btnBg, btnText);
-  canvas.renderAll();
-  saveHistory();
-  markUnsaved();
+  canvas.renderAll(); saveHistory(); markUnsaved();
 }
 
+/* History */
 function saveHistory() {
   if (isRestoring || !canvas) return;
   const json = canvas.toJSON(['id', 'name']);
-  if (historyIndex >= 0) {
-    if (JSON.stringify(history[historyIndex]) === JSON.stringify(json)) return;
-  }
+  if (historyIndex >= 0 && JSON.stringify(history[historyIndex]) === JSON.stringify(json)) return;
   history = history.slice(0, historyIndex + 1);
   history.push(json);
   if (history.length > 60) history.shift();
@@ -1387,17 +935,15 @@ function redo() { if (historyIndex >= history.length - 1) return; historyIndex++
 function restoreHistory() {
   isRestoring = true;
   canvas.loadFromJSON(history[historyIndex], () => {
-    canvas.renderAll();
-    isRestoring = false;
+    canvas.renderAll(); isRestoring = false;
     updateUndoRedo(); updateObjectPanel(); refreshLayers(); markUnsaved(); updateFloatingToolbar();
   });
 }
 function updateUndoRedo() {
   $('btn-undo').disabled = historyIndex <= 0;
   $('btn-redo').disabled = historyIndex >= history.length - 1;
-  // Disable trên mobile menu (nếu cần)
-  if($('mob-btn-undo')) $('mob-btn-undo').style.opacity = historyIndex <= 0 ? '0.5' : '1';
-  if($('mob-btn-redo')) $('mob-btn-redo').style.opacity = historyIndex >= history.length - 1 ? '0.5' : '1';
+  if ($('mob-btn-undo')) $('mob-btn-undo').style.opacity = historyIndex <= 0 ? '0.5' : '1';
+  if ($('mob-btn-redo')) $('mob-btn-redo').style.opacity = historyIndex >= history.length - 1 ? '0.5' : '1';
 }
 
 function markUnsaved() {
@@ -1407,7 +953,6 @@ function markUnsaved() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => saveCurrentProject(true), 2000);
 }
-
 async function saveCurrentProject(silent = false) {
   if (!currentProject || !canvas) return;
   clearTimeout(saveTimer);
@@ -1416,26 +961,21 @@ async function saveCurrentProject(silent = false) {
   const background = (typeof canvas.backgroundColor === 'string') ? canvas.backgroundColor : '#ffffff';
   $('save-status').textContent = 'Đang lưu...';
   $('save-status').style.display = 'inline';
-
   const { error } = await sb.from('projects').update({ name, background, data: json, updated_at: new Date().toISOString() }).eq('id', currentProject.id);
-  if (error) {
-    $('save-status').textContent = 'Lỗi lưu';
-    if (!silent) toast('Lỗi lưu: ' + error.message, 'error');
-    return;
-  }
+  if (error) { $('save-status').textContent = 'Lỗi lưu'; if (!silent) toast('Lỗi lưu: ' + error.message, 'error'); return; }
   currentProject.name = name; currentProject.background = background; dirty = false;
   $('save-status').textContent = 'Đã lưu ✓';
   setTimeout(() => { if (!dirty) { $('save-status').textContent = ''; $('save-status').style.display = 'none'; } }, 1500);
 }
-
 $('btn-save').addEventListener('click', () => saveCurrentProject(false));
 $('project-name-input').addEventListener('input', () => markUnsaved());
 
+/* Zoom */
 function applyZoom(z) {
   if (!canvas || !currentProject) return;
   currentZoom = Math.max(0.05, Math.min(4, z));
   canvas.setZoom(currentZoom);
-  canvas.setDimensions({ width: currentProject.width * currentZoom, height: currentProject.height * currentZoom }); 
+  canvas.setDimensions({ width: currentProject.width * currentZoom, height: currentProject.height * currentZoom });
   canvas.renderAll();
   $('zoom-label').textContent = Math.round(currentZoom * 100) + '%';
   updateFloatingToolbar();
@@ -1455,16 +995,14 @@ $('btn-undo').addEventListener('click', undo);
 $('btn-redo').addEventListener('click', redo);
 $('mob-btn-undo').addEventListener('click', () => { undo(); $('more-menu').classList.add('hidden'); });
 $('mob-btn-redo').addEventListener('click', () => { redo(); $('more-menu').classList.add('hidden'); });
+$('mob-btn-panel').addEventListener('click', () => { $('right-panel').classList.add('open'); $('more-menu').classList.add('hidden'); });
 
+/* Add tools */
 function addText() {
-  const t = new fabric.Textbox('Nhập văn bản', {
-    left: canvas.getWidth() / 2, top: canvas.getHeight() / 2, originX: 'center', originY: 'center',
-    fontSize: 40, fontFamily: 'Inter', fill: '#1f2937', width: 400, textAlign: 'center', splitByGrapheme: true
-  });
+  const t = new fabric.Textbox('Nhập văn bản', { left: canvas.getWidth() / 2, top: canvas.getHeight() / 2, originX: 'center', originY: 'center', fontSize: 40, fontFamily: 'Inter', fill: '#1f2937', width: 400, textAlign: 'center', splitByGrapheme: true });
   canvas.add(t); canvas.setActiveObject(t); canvas.renderAll();
   saveHistory(); markUnsaved(); updateFloatingToolbar();
 }
-
 function getStarPoints(spikes, outerR, innerR) {
   const pts = [];
   for (let i = 0; i < spikes * 2; i++) {
@@ -1474,7 +1012,6 @@ function getStarPoints(spikes, outerR, innerR) {
   }
   return pts;
 }
-
 function addShape(type) {
   const cx = canvas.getWidth() / 2, cy = canvas.getHeight() / 2;
   const opts = { left: cx, top: cy, originX: 'center', originY: 'center', fill: '#8b5cf6' };
@@ -1484,45 +1021,33 @@ function addShape(type) {
   else if (type === 'triangle') shape = new fabric.Triangle({ ...opts, width: 200, height: 180 });
   else if (type === 'star') shape = new fabric.Polygon(getStarPoints(5, 110, 48), { ...opts });
   else if (type === 'line') shape = new fabric.Line([cx - 120, cy, cx + 120, cy], { stroke: '#1f2937', strokeWidth: 4 });
-  if (shape) { 
-    canvas.add(shape); canvas.setActiveObject(shape); canvas.renderAll(); 
-    saveHistory(); markUnsaved(); updateFloatingToolbar(); 
-  }
+  if (shape) { canvas.add(shape); canvas.setActiveObject(shape); canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar(); }
 }
-
 function addStatusBar() {
-  const scale = 2; 
+  const scale = 2;
   const s1 = new fabric.Rect({ width: 4*scale, height: 8*scale, fill: '#333', rx: 1, ry: 1, left: 0, top: 12*scale });
   const s2 = new fabric.Rect({ width: 4*scale, height: 12*scale, fill: '#333', rx: 1, ry: 1, left: 6*scale, top: 8*scale });
   const s3 = new fabric.Rect({ width: 4*scale, height: 16*scale, fill: '#333', rx: 1, ry: 1, left: 12*scale, top: 4*scale });
   const s4 = new fabric.Rect({ width: 4*scale, height: 20*scale, fill: '#333', rx: 1, ry: 1, left: 18*scale, top: 0 });
   const signalGroup = new fabric.Group([s1, s2, s3, s4], { left: 0, top: 0 });
-
   const wifiPath = "M12 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-2.8-7.2c1.6-1.2 4-1.2 5.6 0l1.6-1.6a8 8 0 0 0-8.8 0l1.6 1.6zm-3.2-3.2c3.2-2.4 8-2.4 11.2 0l1.6-1.6a12 12 0 0 0-14.4 0l1.6 1.6z";
   const wifiObj = new fabric.Path(wifiPath, { fill: '#333', left: 35*scale, top: 2*scale, scaleX: scale*0.7, scaleY: scale*0.7 });
-
   const batBody = new fabric.Rect({ width: 24*scale, height: 12*scale, fill: 'transparent', stroke: '#333', strokeWidth: 2*scale, rx: 3*scale, ry: 3*scale, left: 75*scale, top: 4*scale });
   const batTip = new fabric.Rect({ width: 2*scale, height: 4*scale, fill: '#333', rx: 1, ry: 1, left: 100*scale, top: 8*scale });
-  const batLevel = new fabric.Rect({ width: 16*scale, height: 6*scale, fill: '#333', rx: 1, ry: 1, left: 78*scale, top: 7*scale }); 
+  const batLevel = new fabric.Rect({ width: 16*scale, height: 6*scale, fill: '#333', rx: 1, ry: 1, left: 78*scale, top: 7*scale });
   const batText = new fabric.Textbox('7', { fontSize: 12*scale, fontFamily: 'Inter', fill: '#333', left: 83*scale, top: 5*scale, width: 20*scale, textAlign: 'center', fontWeight: 'bold' });
-
-  const statusGroup = new fabric.Group([signalGroup, wifiObj, batBody, batTip, batLevel, batText], {
-    left: canvas.getWidth() / 2, top: canvas.getHeight() / 2, originX: 'center', originY: 'center', name: 'Thanh trạng thái'
-  });
+  const statusGroup = new fabric.Group([signalGroup, wifiObj, batBody, batTip, batLevel, batText], { left: canvas.getWidth() / 2, top: canvas.getHeight() / 2, originX: 'center', originY: 'center', name: 'Thanh trạng thái' });
   canvas.add(statusGroup); canvas.setActiveObject(statusGroup); canvas.renderAll();
   saveHistory(); markUnsaved(); updateFloatingToolbar();
 }
-
 document.querySelectorAll('.left-tools button').forEach(b => {
   b.addEventListener('click', (e) => {
     e.preventDefault();
     const btn = e.target.closest('button');
     if (!btn) return;
-
     document.querySelectorAll('.left-tools button').forEach(x => x.classList.remove('active'));
     btn.classList.add('active');
-    setTimeout(() => btn.classList.remove('active'), 300); 
-
+    setTimeout(() => btn.classList.remove('active'), 300);
     const t = btn.dataset.tool;
     if (t === 'text') addText();
     else if (t === 'image') $('file-image').click();
@@ -1531,6 +1056,7 @@ document.querySelectorAll('.left-tools button').forEach(b => {
   });
 });
 
+/* Image upload */
 $('file-image').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -1544,11 +1070,8 @@ $('file-image').addEventListener('change', async (e) => {
     toast('Đã thêm ảnh', 'success');
   } catch (err) {
     toast('Lỗi upload: ' + err.message, 'error');
-  } finally {
-    uploadBtn.style.opacity = '1';
-  }
+  } finally { uploadBtn.style.opacity = '1'; }
 });
-
 async function uploadImageToStorage(file) {
   if (file.size > 5 * 1024 * 1024) throw new Error('Ảnh quá lớn (giới hạn 5MB)');
   const ext = (file.name.split('.').pop() || 'png').toLowerCase();
@@ -1558,7 +1081,6 @@ async function uploadImageToStorage(file) {
   const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
   return data.publicUrl;
 }
-
 function addImageToCanvas(url) {
   return new Promise((resolve, reject) => {
     fabric.Image.fromURL(url, (img) => {
@@ -1566,7 +1088,7 @@ function addImageToCanvas(url) {
       const maxW = canvas.getWidth() * 0.6, maxH = canvas.getHeight() * 0.6;
       const s = Math.min(maxW / img.width, maxH / img.height, 1);
       img.set({ scaleX: s, scaleY: s, left: canvas.getWidth() / 2, top: canvas.getHeight() / 2, originX: 'center', originY: 'center' });
-      canvas.add(img); canvas.setActiveObject(img); canvas.renderAll(); 
+      canvas.add(img); canvas.setActiveObject(img); canvas.renderAll();
       saveHistory(); markUnsaved(); updateFloatingToolbar();
       resolve();
     }, { crossOrigin: 'anonymous' });
@@ -1580,304 +1102,15 @@ function normalizeColor(c) {
   return '#000000';
 }
 
+/* Panel */
 function updateObjectPanel() {
   if (!canvas) return;
   const obj = canvas.getActiveObject();
   const pEmpty = $('panel-empty'), pObj = $('panel-object');
-  if (!obj || obj.type === 'activeSelection') {
-    pEmpty.style.display = 'block'; pObj.classList.add('hidden'); return;
-  }
+  if (!obj || obj.type === 'activeSelection') { pEmpty.style.display = 'block'; pObj.classList.add('hidden'); return; }
   pEmpty.style.display = 'none'; pObj.classList.remove('hidden');
 
   const isText = ['textbox','i-text','text'].includes(obj.type);
+  const isImage = obj.type === 'image';
   $('text-fields').style.display = isText ? 'block' : 'none';
-  $('field-color').style.display = isText ? 'none' : 'block';
-  $('obj-color').value = normalizeColor(obj.fill || '#000000');
-
-  if (isText) {
-    $('font-family').value = obj.fontFamily || 'Inter';
-    $('font-size').value = obj.fontSize || 32;
-    $('btn-bold').classList.toggle('active', obj.fontWeight === 'bold');
-    $('btn-italic').classList.toggle('active', obj.fontStyle === 'italic');
-    $('btn-underline').classList.toggle('active', !!obj.underline);
-    document.querySelectorAll('[data-align]').forEach(b =>
-      b.classList.toggle('active', obj.textAlign === b.dataset.align));
-  }
-  const op = Math.round((obj.opacity ?? 1) * 100);
-  $('obj-opacity').value = op; $('opacity-val').textContent = op;
-  $('pos-x').value = Math.round(obj.left || 0);
-  $('pos-y').value = Math.round(obj.top || 0);
-  $('pos-w').value = Math.round((obj.width || 0) * (obj.scaleX || 1));
-  $('pos-h').value = Math.round((obj.height || 0) * (obj.scaleY || 1));
-  $('pos-angle').value = Math.round(obj.angle || 0);
-}
-
-const getActive = () => canvas && canvas.getActiveObject();
-const refresh = () => { if (canvas) { canvas.renderAll(); saveHistory(); markUnsaved(); updateObjectPanel(); updateFloatingToolbar(); } };
-
-$('bg-color').addEventListener('input', (e) => {
-  if (!canvas) return;
-  canvas.setBackgroundColor(e.target.value, () => canvas.renderAll());
-  markUnsaved();
-});
-
-document.querySelectorAll('.tab').forEach(t => {
-  t.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-    document.querySelector(`[data-tab-content="${t.dataset.tab}"]`).classList.remove('hidden');
-  });
-});
-
-$('obj-color').addEventListener('input', e => {
-  const o = getActive(); if (!o) return;
-  o.set('fill', e.target.value); canvas.renderAll();
-});
-$('obj-color').addEventListener('change', () => { saveHistory(); markUnsaved(); });
-
-$('font-family').addEventListener('change', e => {
-  const o = getActive(); if (!o) return;
-  o.set('fontFamily', e.target.value);
-  if (document.fonts) document.fonts.load(`${o.fontSize || 32}px "${e.target.value}"`);
-  refresh();
-});
-$('font-size').addEventListener('input', e => {
-  const o = getActive(); if (!o) return;
-  o.set('fontSize', parseInt(e.target.value) || 12); canvas.renderAll();
-});
-$('font-size').addEventListener('change', () => { saveHistory(); markUnsaved(); });
-
-$('btn-bold').addEventListener('click', () => {
-  const o = getActive(); if (!o) return;
-  o.set('fontWeight', o.fontWeight === 'bold' ? 'normal' : 'bold'); refresh();
-});
-$('btn-italic').addEventListener('click', () => {
-  const o = getActive(); if (!o) return;
-  o.set('fontStyle', o.fontStyle === 'italic' ? 'normal' : 'italic'); refresh();
-});
-$('btn-underline').addEventListener('click', () => {
-  const o = getActive(); if (!o) return;
-  o.set('underline', !o.underline); refresh();
-});
-document.querySelectorAll('[data-align]').forEach(b => {
-  b.addEventListener('click', () => {
-    const o = getActive(); if (!o) return;
-    o.set('textAlign', b.dataset.align); refresh();
-  });
-});
-
-$('obj-opacity').addEventListener('input', e => {
-  const o = getActive(); if (!o) return;
-  o.set('opacity', parseInt(e.target.value) / 100);
-  $('opacity-val').textContent = e.target.value;
-  canvas.renderAll();
-});
-$('obj-opacity').addEventListener('change', () => { saveHistory(); markUnsaved(); });
-
-$('btn-forward').addEventListener('click', () => { const o = getActive(); if (o) { canvas.bringForward(o); refresh(); }});
-$('btn-backward').addEventListener('click', () => { const o = getActive(); if (o) { canvas.sendBackwards(o); refresh(); }});
-$('btn-front').addEventListener('click', () => { const o = getActive(); if (o) { canvas.bringToFront(o); refresh(); }});
-$('btn-back-layer').addEventListener('click', () => { const o = getActive(); if (o) { canvas.sendToBack(o); refresh(); }});
-
-['pos-x','pos-y','pos-w','pos-h','pos-angle'].forEach(id => {
-  $(id).addEventListener('change', e => {
-    const o = getActive(); if (!o) return;
-    const v = parseFloat(e.target.value) || 0;
-    if (id === 'pos-x') o.set('left', v);
-    else if (id === 'pos-y') o.set('top', v);
-    else if (id === 'pos-w') o.set('scaleX', v / (o.width || 1));
-    else if (id === 'pos-h') o.set('scaleY', v / (o.height || 1));
-    else if (id === 'pos-angle') o.set('angle', v);
-    canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar();
-  });
-});
-
-function refreshLayers() {
-  const list = $('layer-list');
-  if (!canvas) { list.innerHTML = ''; return; }
-  list.innerHTML = '';
-  const objects = canvas.getObjects();
-  const active = canvas.getActiveObject();
-  for (let i = objects.length - 1; i >= 0; i--) {
-    const obj = objects[i];
-    const div = document.createElement('div');
-    div.className = 'layer-item' + (obj === active ? ' active' : '');
-    let label = obj.type;
-    if (['textbox','i-text','text'].includes(obj.type)) label = (obj.text || 'Text').slice(0, 24) || 'Text';
-    else if (obj.type === 'image') label = 'Ảnh';
-    else if (obj.type === 'rect') label = 'Hình chữ nhật';
-    else if (obj.type === 'circle') label = 'Hình tròn';
-    else if (obj.type === 'triangle') label = 'Tam giác';
-    else if (obj.type === 'line') label = 'Đường kẻ';
-    else if (obj.type === 'polygon') label = 'Đa giác';
-    else if (obj.type === 'group') label = obj.name || 'Nhóm';
-
-    div.innerHTML = `<span class="layer-label">${escapeHtml(label)}</span>
-      <button class="layer-del" title="Xóa">✕</button>`;
-    div.addEventListener('click', (e) => {
-      if (e.target.classList.contains('layer-del')) return;
-      canvas.setActiveObject(obj); canvas.renderAll();
-      updateObjectPanel(); refreshLayers(); updateFloatingToolbar();
-    });
-    div.querySelector('.layer-del').addEventListener('click', (e) => {
-      e.stopPropagation();
-      canvas.remove(obj); canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar();
-    });
-    list.appendChild(div);
-  }
-}
-
-$('btn-download').addEventListener('click', (e) => {
-  e.stopPropagation();
-  $('download-menu').classList.toggle('hidden');
-});
-$('btn-more-options').addEventListener('click', (e) => {
-  e.stopPropagation();
-  $('more-menu').classList.toggle('hidden');
-});
-document.addEventListener('click', () => {
-  $('download-menu').classList.add('hidden');
-  $('more-menu').classList.add('hidden');
-});
-
-$('download-menu').querySelectorAll('button').forEach(b => {
-  b.addEventListener('click', () => {
-    downloadImage(b.dataset.format, b.dataset.quality, parseInt(b.dataset.scale));
-    $('download-menu').classList.add('hidden');
-  });
-});
-$('mob-btn-download').addEventListener('click', () => {
-  downloadImage('png', '1', 2);
-  $('more-menu').classList.add('hidden');
-});
-
-function downloadImage(format, quality, scale) {
-  if (!canvas || !currentProject) return;
-  try {
-    const oldZoom = canvas.getZoom(), oldWidth = canvas.getWidth(), oldHeight = canvas.getHeight();
-    canvas.setZoom(1);
-    canvas.setDimensions({ width: currentProject.width, height: currentProject.height });
-    canvas.renderAll();
-
-    const dataURL = canvas.toDataURL({ format: format === 'jpeg' ? 'jpeg' : 'png', quality: parseFloat(quality) || 1, multiplier: scale });
-
-    canvas.setZoom(oldZoom);
-    canvas.setDimensions({ width: oldWidth, height: oldHeight });
-    canvas.renderAll();
-
-    const a = document.createElement('a');
-    a.download = `${sanitizeFilename(currentProject.name)}.${format}`;
-    a.href = dataURL;
-    a.click();
-    toast('Đã tải xuống', 'success');
-  } catch (err) {
-    toast('Lỗi xuất ảnh: ' + err.message, 'error');
-  }
-}
-
-document.addEventListener('keydown', (e) => {
-  if (!canvas) return;
-  const tag = (e.target.tagName || '').toLowerCase();
-  if (['input','textarea','select'].includes(tag) || e.target.isContentEditable) return;
-  const active = canvas.getActiveObject();
-  if (active && active.isEditing) return;
-
-  if (e.key === 'Delete' || e.key === 'Backspace') {
-    if (active) {
-      if (active.type === 'activeSelection') {
-        active.forEachObject(o => canvas.remove(o));
-        canvas.discardActiveObject();
-      } else canvas.remove(active);
-      canvas.renderAll();
-      $('floating-toolbar').classList.add('hidden');
-      saveHistory(); markUnsaved(); refreshLayers();
-      e.preventDefault();
-    }
-  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-    e.preventDefault(); e.shiftKey ? redo() : undo();
-  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-    e.preventDefault(); redo();
-  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
-    e.preventDefault(); $('float-duplicate').click();
-  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-    e.preventDefault(); saveCurrentProject(false);
-  }
-});
-
-window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-document.fonts.ready.then(() => { if (canvas) canvas.renderAll(); });
-
-$('btn-save-template').addEventListener('click', async () => {
-  if (!currentProject || !canvas) return;
-  if (currentUser.email !== ADMIN_EMAIL) { 
-    toast('Bạn không có quyền lưu mẫu!', 'error'); return;
-  }
-  const tplName = prompt('Nhập tên mẫu:', 'TikTok Template');
-  if (!tplName) return;
-  toast('Đang lưu mẫu...');
-  const json = canvas.toJSON(['id', 'name']);
-  const { error } = await sb.from('templates').insert({ name: tplName, width: currentProject.width, height: currentProject.height, data: json });
-  if (error) toast('Lỗi lưu mẫu: ' + error.message, 'error');
-  else toast('Đã lưu mẫu thành công!', 'success');
-});
-
-$('btn-delete-project').addEventListener('click', async () => {
-  if (!currentProject) return;
-  if (!confirm(`Bạn có chắc chắn muốn xóa dự án "${currentProject.name}"?`)) return;
-  const { error } = await sb.from('projects').delete().eq('id', currentProject.id);
-  if (error) { toast('Lỗi xóa dự án: ' + error.message, 'error'); return; }
-  toast('Đã xóa dự án!', 'success');
-  currentProject = null;
-  backToDashboard();
-});
-
-// CẮT ẢNH (CROP)
-let isCropping = false, cropOverlay = null, imageToCrop = null;
-
-$('btn-crop').addEventListener('click', () => {
-  const o = getActive();
-  if (isCropping) {
-    isCropping = false;
-    $('btn-crop').innerText = '✂️ Cắt Ảnh';
-    $('btn-crop').style.background = '#a855f7';
-    if (imageToCrop && cropOverlay) {
-      cropOverlay.set({ absolutePositioned: false });
-      const zoom = canvas.getZoom(), img = imageToCrop, rect = cropOverlay;
-      const imgBounds = img.getBoundingRect(), rectBounds = rect.getBoundingRect();
-      img.clipPath = new fabric.Rect({
-        left: (rectBounds.left - imgBounds.left) / zoom,
-        top: (rectBounds.top - imgBounds.top) / zoom,
-        width: (rectBounds.width / zoom),
-        height: (rectBounds.height / zoom),
-        originX: 'left', originY: 'top', absolutePositioned: false
-      });
-      img.set({ selectable: true, opacity: 1 });
-      canvas.remove(cropOverlay);
-      canvas.setActiveObject(img);
-    }
-    canvas.renderAll(); saveHistory(); markUnsaved(); return;
-  }
-  if (!o || o.type !== 'image') { toast('Vui lòng chọn ảnh!', 'error'); return; }
-  isCropping = true; imageToCrop = o;
-  $('btn-crop').innerHTML = '✅ Lưu Cắt';
-  $('btn-crop').style.background = '#10b981';
-  o.set({ selectable: false, opacity: 0.5 });
-  cropOverlay = new fabric.Rect({
-    left: o.left, top: o.top, width: o.width * o.scaleX, height: o.height * o.scaleY,
-    originX: o.originX, originY: o.originY, angle: o.angle,
-    fill: 'transparent', stroke: '#a855f7', strokeWidth: 2, strokeDashArray: [5, 5],
-    cornerColor: '#a855f7', cornerStyle: 'circle', absolutePositioned: true
-  });
-  o.set({ clipPath: cropOverlay });
-  canvas.add(cropOverlay); canvas.setActiveObject(cropOverlay); canvas.renderAll();
-});
-
-canvas.on('object:moving', (e) => {
-  if (isCropping && e.target === imageToCrop && cropOverlay) {
-    cropOverlay.set({ left: e.target.left, top: e.target.top, angle: e.target.angle });
-  }
-});
-</script>
-</body>
-</html>
+  $('field-color').style.display = isText ? 'none
