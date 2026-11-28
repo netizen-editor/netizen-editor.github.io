@@ -524,6 +524,24 @@ function toast(msg, type = '') {
 }
 function hideAll() { document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden')); }
 
+// FIX: Fallback đề phòng onAuthStateChange không bắn ra (kẹt loading)
+setTimeout(async () => {
+  if (!$('screen-loading').classList.contains('hidden')) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      currentUser = session.user;
+      $('screen-loading').classList.add('hidden');
+      $('user-email').textContent = currentUser.email || '';
+      if (currentUser.email === ADMIN_EMAIL) $('btn-save-template').classList.remove('hidden');
+      setTimeout(() => showDashboard(), 0);
+    } else {
+      $('screen-loading').classList.add('hidden');
+      hideAll();
+      $('screen-auth').classList.remove('hidden');
+    }
+  }
+}, 3000);
+
 /* Focus mode */
 $('btn-toggle-ui').addEventListener('click', () => {
   $('screen-workspace').classList.add('focus-mode');
@@ -566,7 +584,8 @@ sb.auth.onAuthStateChange((event, session) => {
       $('user-email').title = currentUser.email || '';
       if (currentUser.email === ADMIN_EMAIL) $('btn-save-template').classList.remove('hidden');
       else $('btn-save-template').classList.add('hidden');
-      showDashboard();
+      // FIX DEADLOCK: setTimeout để đẩy lệnh gọi API ra khỏi callback
+      setTimeout(() => showDashboard(), 0);
     }
   } else {
     if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT') {
@@ -659,7 +678,6 @@ $('btn-create-new').addEventListener('click', async () => {
   const h = parseInt($('custom-h').value) || 1080;
   $('btn-create-new').disabled = true;
 
-  // FIX: dùng selectedPreset đã lưu thay vì tìm theo tên
   let templateData = null;
   if (selectedPreset && selectedPreset.template) {
     const { data: tpl } = await sb.from('templates').select('data').eq('name', selectedPreset.template).single();
@@ -742,7 +760,6 @@ function initCanvas(project) {
     });
   } else {
     isRestoring = false;
-    // FIX: chỉ apply template theo kích thước, không theo tên
     if ((project.width === 828 && project.height === 1792) || (project.width === 1080 && project.height === 2400)) {
       applyTikTokTemplate();
     } else {
@@ -848,12 +865,13 @@ function updateFloatingToolbar() {
   let left = canvasRect.left + coords.x;
   let top = canvasRect.top + coords.y - 55;
   if (top < 60) { const bottomCoords = activeObj.oCoords.mb; top = canvasRect.top + bottomCoords.y + 10; }
-  // FIX: clamp vào viewport trên mobile
+  
   const toolbarW = floatingToolbar.offsetWidth || 300;
   const halfW = toolbarW / 2;
   left = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, left));
   if (top < 8) top = 8;
   if (top > window.innerHeight - 60) top = window.innerHeight - 60;
+  
   floatingToolbar.style.left = `${left}px`;
   floatingToolbar.style.top = `${top}px`;
   floatingToolbar.classList.remove('hidden');
@@ -1113,4 +1131,294 @@ function updateObjectPanel() {
   const isText = ['textbox','i-text','text'].includes(obj.type);
   const isImage = obj.type === 'image';
   $('text-fields').style.display = isText ? 'block' : 'none';
-  $('field-color').style.display = isText ? 'none
+  $('field-color').style.display = isText ? 'none' : 'block';
+  $('field-crop').style.display = isImage ? 'block' : 'none'; // FIX: Chỉ hiện nút Crop khi chọn ảnh
+  $('obj-color').value = normalizeColor(obj.fill || '#000000');
+
+  if (isText) {
+    $('font-family').value = obj.fontFamily || 'Inter';
+    $('font-size').value = obj.fontSize || 32;
+    $('btn-bold').classList.toggle('active', obj.fontWeight === 'bold');
+    $('btn-italic').classList.toggle('active', obj.fontStyle === 'italic');
+    $('btn-underline').classList.toggle('active', !!obj.underline);
+    document.querySelectorAll('[data-align]').forEach(b =>
+      b.classList.toggle('active', obj.textAlign === b.dataset.align));
+  }
+  const op = Math.round((obj.opacity ?? 1) * 100);
+  $('obj-opacity').value = op; $('opacity-val').textContent = op;
+  $('pos-x').value = Math.round(obj.left || 0);
+  $('pos-y').value = Math.round(obj.top || 0);
+  $('pos-w').value = Math.round((obj.width || 0) * (obj.scaleX || 1));
+  $('pos-h').value = Math.round((obj.height || 0) * (obj.scaleY || 1));
+  $('pos-angle').value = Math.round(obj.angle || 0);
+}
+
+const getActive = () => canvas && canvas.getActiveObject();
+const refresh = () => { if (canvas) { canvas.renderAll(); saveHistory(); markUnsaved(); updateObjectPanel(); updateFloatingToolbar(); } };
+
+$('bg-color').addEventListener('input', (e) => {
+  if (!canvas) return;
+  canvas.setBackgroundColor(e.target.value, () => canvas.renderAll());
+  markUnsaved();
+});
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+    document.querySelector(`[data-tab-content="${t.dataset.tab}"]`).classList.remove('hidden');
+  });
+});
+
+$('obj-color').addEventListener('input', e => {
+  const o = getActive(); if (!o) return;
+  o.set('fill', e.target.value); canvas.renderAll();
+});
+$('obj-color').addEventListener('change', () => { saveHistory(); markUnsaved(); });
+
+$('font-family').addEventListener('change', e => {
+  const o = getActive(); if (!o) return;
+  o.set('fontFamily', e.target.value);
+  if (document.fonts) document.fonts.load(`${o.fontSize || 32}px "${e.target.value}"`);
+  refresh();
+});
+$('font-size').addEventListener('input', e => {
+  const o = getActive(); if (!o) return;
+  o.set('fontSize', parseInt(e.target.value) || 12); canvas.renderAll();
+});
+$('font-size').addEventListener('change', () => { saveHistory(); markUnsaved(); });
+
+$('btn-bold').addEventListener('click', () => {
+  const o = getActive(); if (!o) return;
+  o.set('fontWeight', o.fontWeight === 'bold' ? 'normal' : 'bold'); refresh();
+});
+$('btn-italic').addEventListener('click', () => {
+  const o = getActive(); if (!o) return;
+  o.set('fontStyle', o.fontStyle === 'italic' ? 'normal' : 'italic'); refresh();
+});
+$('btn-underline').addEventListener('click', () => {
+  const o = getActive(); if (!o) return;
+  o.set('underline', !o.underline); refresh();
+});
+document.querySelectorAll('[data-align]').forEach(b => {
+  b.addEventListener('click', () => {
+    const o = getActive(); if (!o) return;
+    o.set('textAlign', b.dataset.align); refresh();
+  });
+});
+
+$('obj-opacity').addEventListener('input', e => {
+  const o = getActive(); if (!o) return;
+  o.set('opacity', parseInt(e.target.value) / 100);
+  $('opacity-val').textContent = e.target.value;
+  canvas.renderAll();
+});
+$('obj-opacity').addEventListener('change', () => { saveHistory(); markUnsaved(); });
+
+$('btn-forward').addEventListener('click', () => { const o = getActive(); if (o) { canvas.bringForward(o); refresh(); }});
+$('btn-backward').addEventListener('click', () => { const o = getActive(); if (o) { canvas.sendBackwards(o); refresh(); }});
+$('btn-front').addEventListener('click', () => { const o = getActive(); if (o) { canvas.bringToFront(o); refresh(); }});
+$('btn-back-layer').addEventListener('click', () => { const o = getActive(); if (o) { canvas.sendToBack(o); refresh(); }});
+
+['pos-x','pos-y','pos-w','pos-h','pos-angle'].forEach(id => {
+  $(id).addEventListener('change', e => {
+    const o = getActive(); if (!o) return;
+    const v = parseFloat(e.target.value) || 0;
+    if (id === 'pos-x') o.set('left', v);
+    else if (id === 'pos-y') o.set('top', v);
+    else if (id === 'pos-w') o.set('scaleX', v / (o.width || 1));
+    else if (id === 'pos-h') o.set('scaleY', v / (o.height || 1));
+    else if (id === 'pos-angle') o.set('angle', v);
+    canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar();
+  });
+});
+
+function refreshLayers() {
+  const list = $('layer-list');
+  if (!canvas) { list.innerHTML = ''; return; }
+  list.innerHTML = '';
+  const objects = canvas.getObjects();
+  const active = canvas.getActiveObject();
+  for (let i = objects.length - 1; i >= 0; i--) {
+    const obj = objects[i];
+    const div = document.createElement('div');
+    div.className = 'layer-item' + (obj === active ? ' active' : '');
+    let label = obj.type;
+    if (['textbox','i-text','text'].includes(obj.type)) label = (obj.text || 'Text').slice(0, 24) || 'Text';
+    else if (obj.type === 'image') label = 'Ảnh';
+    else if (obj.type === 'rect') label = 'Hình chữ nhật';
+    else if (obj.type === 'circle') label = 'Hình tròn';
+    else if (obj.type === 'triangle') label = 'Tam giác';
+    else if (obj.type === 'line') label = 'Đường kẻ';
+    else if (obj.type === 'polygon') label = 'Đa giác';
+    else if (obj.type === 'group') label = obj.name || 'Nhóm';
+
+    div.innerHTML = `<span class="layer-label">${escapeHtml(label)}</span>
+      <button class="layer-del" title="Xóa">✕</button>`;
+    div.addEventListener('click', (e) => {
+      if (e.target.classList.contains('layer-del')) return;
+      canvas.setActiveObject(obj); canvas.renderAll();
+      updateObjectPanel(); refreshLayers(); updateFloatingToolbar();
+    });
+    div.querySelector('.layer-del').addEventListener('click', (e) => {
+      e.stopPropagation();
+      canvas.remove(obj); canvas.renderAll(); saveHistory(); markUnsaved(); updateFloatingToolbar();
+    });
+    list.appendChild(div);
+  }
+}
+
+$('btn-download').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('download-menu').classList.toggle('hidden');
+});
+$('btn-more-options').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('more-menu').classList.toggle('hidden');
+});
+document.addEventListener('click', () => {
+  $('download-menu').classList.add('hidden');
+  $('more-menu').classList.add('hidden');
+});
+
+$('download-menu').querySelectorAll('button').forEach(b => {
+  b.addEventListener('click', () => {
+    downloadImage(b.dataset.format, b.dataset.quality, parseInt(b.dataset.scale));
+    $('download-menu').classList.add('hidden');
+  });
+});
+$('mob-btn-download').addEventListener('click', () => {
+  downloadImage('png', '1', 2);
+  $('more-menu').classList.add('hidden');
+});
+
+function downloadImage(format, quality, scale) {
+  if (!canvas || !currentProject) return;
+  try {
+    const oldZoom = canvas.getZoom(), oldWidth = canvas.getWidth(), oldHeight = canvas.getHeight();
+    canvas.setZoom(1);
+    canvas.setDimensions({ width: currentProject.width, height: currentProject.height });
+    canvas.renderAll();
+
+    const dataURL = canvas.toDataURL({ format: format === 'jpeg' ? 'jpeg' : 'png', quality: parseFloat(quality) || 1, multiplier: scale });
+
+    canvas.setZoom(oldZoom);
+    canvas.setDimensions({ width: oldWidth, height: oldHeight });
+    canvas.renderAll();
+
+    const a = document.createElement('a');
+    a.download = `${sanitizeFilename(currentProject.name)}.${format}`;
+    a.href = dataURL;
+    a.click();
+    toast('Đã tải xuống', 'success');
+  } catch (err) {
+    toast('Lỗi xuất ảnh: ' + err.message, 'error');
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!canvas) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (['input','textarea','select'].includes(tag) || e.target.isContentEditable) return;
+  const active = canvas.getActiveObject();
+  if (active && active.isEditing) return;
+
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (active) {
+      if (active.type === 'activeSelection') {
+        active.forEachObject(o => canvas.remove(o));
+        canvas.discardActiveObject();
+      } else canvas.remove(active);
+      canvas.renderAll();
+      $('floating-toolbar').classList.add('hidden');
+      saveHistory(); markUnsaved(); refreshLayers();
+      e.preventDefault();
+    }
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault(); e.shiftKey ? redo() : undo();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+    e.preventDefault(); redo();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+    e.preventDefault(); $('float-duplicate').click();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault(); saveCurrentProject(false);
+  }
+});
+
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+document.fonts.ready.then(() => { if (canvas) canvas.renderAll(); });
+
+$('btn-save-template').addEventListener('click', async () => {
+  if (!currentProject || !canvas) return;
+  if (currentUser.email !== ADMIN_EMAIL) { 
+    toast('Bạn không có quyền lưu mẫu!', 'error'); return;
+  }
+  const tplName = prompt('Nhập tên mẫu:', 'TikTok Template');
+  if (!tplName) return;
+  toast('Đang lưu mẫu...');
+  const json = canvas.toJSON(['id', 'name']);
+  const { error } = await sb.from('templates').insert({ name: tplName, width: currentProject.width, height: currentProject.height, data: json });
+  if (error) toast('Lỗi lưu mẫu: ' + error.message, 'error');
+  else toast('Đã lưu mẫu thành công!', 'success');
+});
+
+$('btn-delete-project').addEventListener('click', async () => {
+  if (!currentProject) return;
+  if (!confirm(`Bạn có chắc chắn muốn xóa dự án "${currentProject.name}"?`)) return;
+  const { error } = await sb.from('projects').delete().eq('id', currentProject.id);
+  if (error) { toast('Lỗi xóa dự án: ' + error.message, 'error'); return; }
+  toast('Đã xóa dự án!', 'success');
+  currentProject = null;
+  backToDashboard();
+});
+
+// CẮT ẢNH (CROP)
+let isCropping = false, cropOverlay = null, imageToCrop = null;
+
+$('btn-crop').addEventListener('click', () => {
+  const o = getActive();
+  if (isCropping) {
+    isCropping = false;
+    $('btn-crop').innerText = '✂️ Cắt Ảnh';
+    $('btn-crop').style.background = '#a855f7';
+    if (imageToCrop && cropOverlay) {
+      cropOverlay.set({ absolutePositioned: false });
+      const zoom = canvas.getZoom(), img = imageToCrop, rect = cropOverlay;
+      const imgBounds = img.getBoundingRect(), rectBounds = rect.getBoundingRect();
+      img.clipPath = new fabric.Rect({
+        left: (rectBounds.left - imgBounds.left) / zoom,
+        top: (rectBounds.top - imgBounds.top) / zoom,
+        width: (rectBounds.width / zoom),
+        height: (rectBounds.height / zoom),
+        originX: 'left', originY: 'top', absolutePositioned: false
+      });
+      img.set({ selectable: true, opacity: 1 });
+      canvas.remove(cropOverlay);
+      canvas.setActiveObject(img);
+    }
+    canvas.renderAll(); saveHistory(); markUnsaved(); return;
+  }
+  if (!o || o.type !== 'image') { toast('Vui lòng chọn ảnh!', 'error'); return; }
+  isCropping = true; imageToCrop = o;
+  $('btn-crop').innerHTML = '✅ Lưu Cắt';
+  $('btn-crop').style.background = '#10b981';
+  o.set({ selectable: false, opacity: 0.5 });
+  cropOverlay = new fabric.Rect({
+    left: o.left, top: o.top, width: o.width * o.scaleX, height: o.height * o.scaleY,
+    originX: o.originX, originY: o.originY, angle: o.angle,
+    fill: 'transparent', stroke: '#a855f7', strokeWidth: 2, strokeDashArray: [5, 5],
+    cornerColor: '#a855f7', cornerStyle: 'circle', absolutePositioned: true
+  });
+  o.set({ clipPath: cropOverlay });
+  canvas.add(cropOverlay); canvas.setActiveObject(cropOverlay); canvas.renderAll();
+});
+
+canvas.on('object:moving', (e) => {
+  if (isCropping && e.target === imageToCrop && cropOverlay) {
+    cropOverlay.set({ left: e.target.left, top: e.target.top, angle: e.target.angle });
+  }
+});
+</script>
+</body>
+</html>
