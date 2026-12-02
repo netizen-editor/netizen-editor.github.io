@@ -2199,7 +2199,7 @@ TEMPLATES.push({
   title: 'Love 14067012',
   w: 1080, h: 1920,
   bgType: 'image',
-  bgImage: DEFAULT_BG_IMAGE,
+  bgImage: './default.png',
   c1: '#2d0a4e', c2: '#1a0b2e',
   bgC1: '#2d0a4e', bgC2: '#1a0b2e',
   elements: [
@@ -2746,7 +2746,7 @@ function init(){
   buildRail();
   buildPanelContent();
   switchTab('templates');
-  state.bg = { type:'linear', c1:'#7d2ae8', c2:'#00c4cc', angle:160, imageSrc: './default.png' };
+  state.bg = { type:'linear', c1:'#7d2ae8', c2:'#00c4cc', angle:160, imageSrc: null };
   state.elements = [
     { id: uid(), type:'text', x:90, y:760, w:900, h:260,
       text:'Dream\nBig', fontSize:170, fontWeight:800,
