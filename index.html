@@ -2161,6 +2161,10 @@ const TEMPLATES = [
   { name:'Đại dương',   c1:'#3b82f6', c2:'#7d2ae8', title:'Deep Blue',  sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Outfit' },
   { name:'Hồng đào',    c1:'#ec4899', c2:'#ffb020', title:'Bloom',      sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Pacifico' },
   { name:'Đêm tối',     c1:'#0d1216', c2:'#3b82f6', title:'Midnight',   sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Montserrat' },
+  { name:'Điện thoại 9:16', w:1080, h:1920, c1:'#7d2ae8', c2:'#00c4cc', title:'Dream Big',  sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Montserrat' },
+  { name:'Vuông 1:1',       w:1080, h:1080, c1:'#ff6b6b', c2:'#ffb020', title:'Sunset',     sub:'HÌNH VUÔNG',         font:'Outfit' },
+  { name:'Ngang 16:9',      w:1920, h:1080, c1:'#3b82f6', c2:'#7d2ae8', title:'Deep Blue',  sub:'HÌNH NGANG',         font:'Inter' },
+  { name:'Story 4:5',       w:1080, h:1350, c1:'#22c55e', c2:'#00c4cc', title:'Breathe',    sub:'BÀI ĐĂNG',           font:'Outfit' },
 ];
 const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
@@ -2191,6 +2195,60 @@ const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponen
 );
 
 TEMPLATES.push({
+  name: 'Love 14067012',
+  title: 'Love 14067012',
+  w: 1080, h: 1920,
+  bgType: 'image',
+  bgImage: DEFAULT_BG_IMAGE,
+  c1: '#2d0a4e', c2: '#1a0b2e',
+  bgC1: '#2d0a4e', bgC2: '#1a0b2e',
+  elements: [
+    { type:'text', locked:true, name:'Ngày',
+      x:90, y:200, w:900, h:60,
+      text:'SAVE THE DATE', font:'Inter',
+      fontSize:32, weight:600, color:'#ffffffaa',
+      align:'center', letterSpacing:8 },
+
+    { type:'text', locked:true, name:'Tiêu đề chính',
+      x:90, y:280, w:900, h:350,
+      text:'Our\nLove Story', font:'Pacifico',
+      fontSize:140, weight:400, color:'#ffffff',
+      align:'center', lineHeight:1.1 },
+
+    { type:'text', locked:true, name:'Ngày cưới',
+      x:90, y:700, w:900, h:80,
+      text:'20 · 12 · 2026', font:'Montserrat',
+      fontSize:52, weight:700, color:'#ffd700',
+      align:'center', letterSpacing:4 },
+
+    { type:'text', locked:true, name:'Địa điểm',
+      x:90, y:820, w:900, h:50,
+      text:'LỄ ĐƯỜNG · 18:00', font:'Outfit',
+      fontSize:30, weight:500, color:'#ffffffcc',
+      align:'center', letterSpacing:6 },
+
+    { type:'rich', locked:true, name:'Hashtag',
+      x:90, y:1500, w:900, h:100,
+      color:'#ffffff', align:'center',
+      segments:[
+        { text:'love ',      font:'Pacifico',   size:80, weight:400 },
+        { text:'14067012',   font:'Montserrat', size:80, weight:800 }
+      ]},
+
+    { type:'text', locked:true, name:'Footer',
+      x:90, y:1700, w:900, h:50,
+      text:'✦ CÙNG NHAU VIẾT TIẾP CÂU CHUYỆN ✦', font:'Inter',
+      fontSize:24, weight:500, color:'#ffffff99',
+      align:'center', letterSpacing:6 },
+
+    { type:'circle', locked:true, name:'Hoa văn',
+      x:440, y:1300, w:200, h:200,
+      fill:'rgba(255,215,0,0.15)' }
+  ]
+});
+
+
+TEMPLATES.push({
   name: 'Demo',
   title: 'Template',
   w: 880, h: 1920,
@@ -2206,11 +2264,10 @@ TEMPLATES.push({
       align:'center', letterSpacing:0 },
     { type:'automix', locked:true, name:'Coin',
       x:241.3, y:299.3, w:444, h:74.2,
-      text:'14,0 VNames',
+      text:'100',
       size:46.8, numberSize:46.8,
       baseWeight:500, numberWeight:500,
       color:'#4b4747', align:'center' }
-    
   ]
 });
 
