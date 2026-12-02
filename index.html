@@ -150,6 +150,21 @@
   .floating-bar.text-mode .fb-btn.fb-text-only{ display:grid; }
   .floating-bar.text-mode input.fb-text-only{ display:block; }
   .floating-bar.text-mode span.fb-text-only{ display:block; }
+  .coord-badge{
+    position:fixed;
+    background:rgba(13,18,22,.88);
+    color:#fff;
+    font-size:11px;
+    font-weight:600;
+    padding:4px 8px;
+    border-radius:6px;
+    pointer-events:none;
+    z-index:120;
+    display:none;
+    white-space:nowrap;
+    box-shadow:0 2px 8px rgba(0,0,0,.22);
+    font-variant-numeric:tabular-nums;
+  }
 
   /* zoombar */
   .zoombar{
@@ -774,6 +789,7 @@
   </div>
 </div>
 
+<div class="coord-badge" id="coordBadge"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1693,6 +1709,7 @@ window.addEventListener('pointermove', e => {
   if (drag.mode === 'move'){
     el.x = Math.round(drag.ox + dx);
     el.y = Math.round(drag.oy + dy);
+    showCoordBadge(el, e.clientX, e.clientY);
   } else {
     let x = drag.ox, y = drag.oy, w = drag.ow, h = drag.oh;
     const d = drag.dir;
@@ -1712,9 +1729,26 @@ window.addEventListener('pointermove', e => {
   updateOverlay();
 });
 
+const coordBadge = $('#coordBadge');
+function showCoordBadge(el, clientX, clientY){
+  if (!coordBadge || !el) return;
+  coordBadge.textContent = `X: ${el.x}, Y: ${el.y}`;
+  coordBadge.style.display = 'block';
+  const bw = coordBadge.offsetWidth || 90;
+  const bh = coordBadge.offsetHeight || 24;
+  const left = Math.max(8, Math.min(window.innerWidth - bw - 8, clientX + 14));
+  const top  = Math.max(8, Math.min(window.innerHeight - bh - 8, clientY - bh - 12));
+  coordBadge.style.left = left + 'px';
+  coordBadge.style.top  = top + 'px';
+}
+function hideCoordBadge(){
+  if (coordBadge) coordBadge.style.display = 'none';
+}
+
 window.addEventListener('pointerup', () => {
   if (!drag) return;
   drag = null;
+  hideCoordBadge();
   pushHistory();
 });
 
@@ -2170,6 +2204,10 @@ const TEMPLATES = [
   { name:'Đại dương',   c1:'#3b82f6', c2:'#7d2ae8', title:'Deep Blue',  sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Outfit' },
   { name:'Hồng đào',    c1:'#ec4899', c2:'#ffb020', title:'Bloom',      sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Pacifico' },
   { name:'Đêm tối',     c1:'#0d1216', c2:'#3b82f6', title:'Midnight',   sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Montserrat' },
+  { name:'Điện thoại 9:16', w:1080, h:1920, c1:'#7d2ae8', c2:'#00c4cc', title:'Dream Big',  sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Montserrat' },
+  { name:'Vuông 1:1',       w:1080, h:1080, c1:'#ff6b6b', c2:'#ffb020', title:'Sunset',     sub:'HÌNH VUÔNG',         font:'Outfit' },
+  { name:'Ngang 16:9',      w:1920, h:1080, c1:'#3b82f6', c2:'#7d2ae8', title:'Deep Blue',  sub:'HÌNH NGANG',         font:'Inter' },
+  { name:'Story 4:5',       w:1080, h:1350, c1:'#22c55e', c2:'#00c4cc', title:'Breathe',    sub:'BÀI ĐĂNG',           font:'Outfit' },
 ];
 const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
@@ -2198,6 +2236,7 @@ const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponen
     <circle cx="900" cy="1500" r="2" fill="#fff" opacity="0.5"/>
   </svg>`.replace(/\n\s+/g, ' ').trim()
 );
+
 TEMPLATES.push({
   name: 'Demo',
   title: 'Template',
@@ -2262,7 +2301,6 @@ TEMPLATES.push({
       color:'#000000', align:'left' }
   ]
 });
-
 
 function buildPanelContent(){
   const tg = $('#tplGrid');
