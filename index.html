@@ -165,6 +165,51 @@
     box-shadow:0 2px 8px rgba(0,0,0,.22);
     font-variant-numeric:tabular-nums;
   }
+  .pos-box{
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px;
+    background:#fafbfd;
+    margin-bottom:14px;
+  }
+  .pos-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .pos-field label{
+    display:block;
+    font-size:11px;
+    font-weight:600;
+    color:var(--muted);
+    margin-bottom:4px;
+  }
+  .pos-field .field-input{
+    min-height:34px;
+    padding:6px 8px;
+    font-size:13px;
+    font-variant-numeric:tabular-nums;
+  }
+  .pos-nudge{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:6px;
+    margin-top:8px;
+  }
+  .pos-nudge button{
+    height:30px;
+    border:1px solid var(--border);
+    background:#fff;
+    border-radius:7px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .pos-nudge button:hover{
+    background:var(--purple-soft);
+    border-color:#c9b2f5;
+    color:var(--purple);
+  }
 
   /* zoombar */
   .zoombar{
@@ -717,7 +762,36 @@
 
         <!-- Lớp -->
         <div class="panel-page" data-page="layers">
-          <div class="panel-h">Lớp</div>
+          <div class="panel-h">Vị trí &amp; kích thước</div>
+          <div id="posEmpty" class="empty-note" style="padding:10px 6px">Chọn một thành phần để xem hoặc chỉnh X, Y, W, H.</div>
+          <div id="posPanel" class="pos-box" style="display:none">
+            <div class="pos-grid">
+              <div class="pos-field">
+                <label>X</label>
+                <input class="field-input" id="posX" inputmode="decimal">
+              </div>
+              <div class="pos-field">
+                <label>Y</label>
+                <input class="field-input" id="posY" inputmode="decimal">
+              </div>
+              <div class="pos-field">
+                <label>Rộng (W)</label>
+                <input class="field-input" id="posW" inputmode="decimal">
+              </div>
+              <div class="pos-field">
+                <label>Cao (H)</label>
+                <input class="field-input" id="posH" inputmode="decimal">
+              </div>
+            </div>
+            <div class="pos-nudge" id="posNudge">
+              <button type="button" data-dx="-1" data-dy="0">← 1</button>
+              <button type="button" data-dx="1" data-dy="0">→ 1</button>
+              <button type="button" data-dx="0" data-dy="-1">↑ 1</button>
+              <button type="button" data-dx="0" data-dy="1">↓ 1</button>
+            </div>
+          </div>
+
+          <div class="panel-h sub">Lớp</div>
           <div id="layerList"></div>
         </div>
 
@@ -942,7 +1016,67 @@ const LOCK_OFF = `<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width=
 const UP_ARR   = `<svg viewBox="0 0 24 24" fill="none"><path d="M6 14l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const DN_ARR   = `<svg viewBox="0 0 24 24" fill="none"><path d="m6 10 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+const posX = $('#posX');
+const posY = $('#posY');
+const posW = $('#posW');
+const posH = $('#posH');
+
+function syncPosPanel(){
+  const el = selected();
+  const box = $('#posPanel');
+  const empty = $('#posEmpty');
+  if (!box || !empty) return;
+  if (!el || el.visible === false){
+    box.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  box.style.display = 'block';
+  empty.style.display = 'none';
+  if (document.activeElement !== posX) posX.value = fmtNum(el.x);
+  if (document.activeElement !== posY) posY.value = fmtNum(el.y);
+  if (document.activeElement !== posW) posW.value = fmtNum(el.w);
+  if (document.activeElement !== posH) posH.value = fmtNum(el.h);
+}
+
+function applyPosInput(push = false){
+  const el = selected();
+  if (!el) return;
+  const nx = parseNum(posX.value);
+  const ny = parseNum(posY.value);
+  const nw = parseNum(posW.value);
+  const nh = parseNum(posH.value);
+  if (nx !== null) el.x = Math.round(nx * 10) / 10;
+  if (ny !== null) el.y = Math.round(ny * 10) / 10;
+  if (nw !== null && nw >= 1) el.w = Math.round(nw * 10) / 10;
+  if (nh !== null && nh >= 1) el.h = Math.round(nh * 10) / 10;
+  applyGeometry(el);
+  updateOverlay();
+  if (push) pushHistory();
+}
+
+[posX, posY, posW, posH].forEach(inp => {
+  if (!inp) return;
+  inp.addEventListener('input', () => applyPosInput(false));
+  inp.addEventListener('change', () => { applyPosInput(true); syncPosPanel(); });
+  inp.addEventListener('focus', () => inp.select());
+});
+
+$('#posNudge')?.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-dx]');
+  if (!btn) return;
+  const el = selected();
+  if (!el) return;
+  if (el.locked) return toast('Lớp đang khóa');
+  el.x = Math.round((el.x + Number(btn.dataset.dx)) * 10) / 10;
+  el.y = Math.round((el.y + Number(btn.dataset.dy)) * 10) / 10;
+  applyGeometry(el);
+  updateOverlay();
+  pushHistory();
+});
+
 function renderLayerList(){
+  syncPosPanel();
   const list = $('#layerList');
   if (!list) return;
   list.innerHTML = '';
