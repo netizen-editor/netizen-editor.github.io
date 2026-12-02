@@ -1117,7 +1117,7 @@ function createNode(el){
       const span = document.createElement('span');
       span.textContent = run.text;
       if (run.isNumber){
-        span.style.fontFamily = "'Arimo', sans-serif";
+        span.style.fontFamily = "'Inter', sans-serif";
         span.style.fontSize = el.numberSize + 'px';
         span.style.fontWeight = el.numberWeight;
       } else {
@@ -1736,7 +1736,7 @@ function addText(kind){
       y: Math.round(state.pageH/2 - 80),
       text: 'love 14067012',
       baseFont:   "'Outfit', sans-serif",
-      numberFont: "'Arimo', sans-serif",
+      numberFont: "'Inter', sans-serif",
       size: 100, numberSize: 100,
       baseWeight: 500, numberWeight: 500,
       color: '#0d1216',
@@ -2557,7 +2557,7 @@ async function exportPNG(){
       let totalW = 0;
       const measured = runs.map(run => {
         const font = run.isNumber
-          ? `${el.numberWeight} ${el.numberSize}px 'Arimo', sans-serif`
+          ? `${el.numberWeight} ${el.numberSize}px 'Inter', sans-serif`
           : `${el.baseWeight} ${el.size}px 'Outfit', sans-serif`;
         ctx.font = font;
         const w = ctx.measureText(run.text).width;
