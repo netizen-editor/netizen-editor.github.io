@@ -1120,6 +1120,8 @@ function createNode(el){
         span.style.fontFamily = "'Inter', sans-serif";
         span.style.fontSize = el.numberSize + 'px';
         span.style.fontWeight = el.numberWeight;
+        span.style.position = 'relative';
+        span.style.top = '0.04em';  
       } else {
         span.style.fontFamily = "'Outfit', sans-serif";
         span.style.fontSize = el.size + 'px';
@@ -2573,7 +2575,8 @@ async function exportPNG(){
       const baseY = el.y + el.h / 2;
       measured.forEach(m => {
         ctx.font = m.font;
-        ctx.fillText(m.run.text, curX, baseY);
+        const dy = m.run.isNumber ? el.numberSize * 0.04 : 0;
+        ctx.fillText(m.run.text, curX, baseY + dy);
         curX += m.w;
       });
 
