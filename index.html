@@ -501,6 +501,10 @@
 
     <button class="btn-share">Chia sẻ</button>
 
+    <button class="icon-btn" id="previewBtn" title="Xem trước ảnh">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+        
     <button class="btn-download" id="dlBtn">
       <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v10m0 0 3.5-3.5M12 13 8.5 9.5M4.5 16.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="dl-text">Tải xuống</span>
@@ -862,12 +866,24 @@
     </div>
   </div>
 </div>
-
+<div id="previewModal" style="display:none;position:fixed;inset:0;background:rgba(13,18,22,.72);z-index:160;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)">
+      <b style="font-size:15px">Xem trước ảnh xuất</b>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn-download" id="previewDlBtn" style="height:34px;padding:0 14px;font-size:13px">Tải PNG</button>
+        <button type="button" id="previewCloseBtn" class="icon-btn" title="Đóng">✕</button>
+      </div>
+    </div>
+    <div style="padding:16px;overflow:auto;display:flex;justify-content:center;align-items:center;background:var(--bg);flex:1">
+      <img id="previewImg" alt="Xem trước" style="max-width:100%;max-height:68vh;object-fit:contain;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.15);background:#fff">
+    </div>
+  </div>
+</div>
 <div class="coord-badge" id="coordBadge"></div>
 <div class="toast" id="toast"></div>
-
 <script>
-/* =========================================================
+  /* =========================================================
    HẰNG SỐ & TIỆN ÍCH
    ========================================================= */
 const PAGE_W = 1080, PAGE_H = 1920;
@@ -2332,10 +2348,16 @@ function buildSwatches(container, onPick){
 }
 
 const TEMPLATES = [
+  { name:'Tím mộng',    c1:'#7d2ae8', c2:'#00c4cc', title:'Dream Big',  sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Montserrat' },
+  { name:'Hoàng hôn',   c1:'#ff6b6b', c2:'#ffb020', title:'Sunset',     sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Outfit' },
   { name:'Rừng xanh',   c1:'#22c55e', c2:'#00c4cc', title:'Breathe',    sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Inter' },
   { name:'Đại dương',   c1:'#3b82f6', c2:'#7d2ae8', title:'Deep Blue',  sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Outfit' },
   { name:'Hồng đào',    c1:'#ec4899', c2:'#ffb020', title:'Bloom',      sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Pacifico' },
   { name:'Đêm tối',     c1:'#0d1216', c2:'#3b82f6', title:'Midnight',   sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Montserrat' },
+  { name:'Điện thoại 9:16', w:1080, h:1920, c1:'#7d2ae8', c2:'#00c4cc', title:'Dream Big',  sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Montserrat' },
+  { name:'Vuông 1:1',       w:1080, h:1080, c1:'#ff6b6b', c2:'#ffb020', title:'Sunset',     sub:'HÌNH VUÔNG',         font:'Outfit' },
+  { name:'Ngang 16:9',      w:1920, h:1080, c1:'#3b82f6', c2:'#7d2ae8', title:'Deep Blue',  sub:'HÌNH NGANG',         font:'Inter' },
+  { name:'Story 4:5',       w:1080, h:1350, c1:'#22c55e', c2:'#00c4cc', title:'Breathe',    sub:'BÀI ĐĂNG',           font:'Outfit' },
 ];
 const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
@@ -2366,6 +2388,60 @@ const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponen
 );
 
 TEMPLATES.push({
+  name: 'Love 14067012',
+  title: 'Love 14067012',
+  w: 1080, h: 1920,
+  bgType: 'image',
+  bgImage: DEFAULT_BG_IMAGE,
+  c1: '#2d0a4e', c2: '#1a0b2e',
+  bgC1: '#2d0a4e', bgC2: '#1a0b2e',
+  elements: [
+    { type:'text', locked:true, name:'Ngày',
+      x:90, y:200, w:900, h:60,
+      text:'SAVE THE DATE', font:'Inter',
+      fontSize:32, weight:600, color:'#ffffffaa',
+      align:'center', letterSpacing:8 },
+
+    { type:'text', locked:true, name:'Tiêu đề chính',
+      x:90, y:280, w:900, h:350,
+      text:'Our\nLove Story', font:'Pacifico',
+      fontSize:140, weight:400, color:'#ffffff',
+      align:'center', lineHeight:1.1 },
+
+    { type:'text', locked:true, name:'Ngày cưới',
+      x:90, y:700, w:900, h:80,
+      text:'20 · 12 · 2026', font:'Montserrat',
+      fontSize:52, weight:700, color:'#ffd700',
+      align:'center', letterSpacing:4 },
+
+    { type:'text', locked:true, name:'Địa điểm',
+      x:90, y:820, w:900, h:50,
+      text:'LỄ ĐƯỜNG · 18:00', font:'Outfit',
+      fontSize:30, weight:500, color:'#ffffffcc',
+      align:'center', letterSpacing:6 },
+
+    { type:'rich', locked:true, name:'Hashtag',
+      x:90, y:1500, w:900, h:100,
+      color:'#ffffff', align:'center',
+      segments:[
+        { text:'love ',      font:'Pacifico',   size:80, weight:400 },
+        { text:'14067012',   font:'Montserrat', size:80, weight:800 }
+      ]},
+
+    { type:'text', locked:true, name:'Footer',
+      x:90, y:1700, w:900, h:50,
+      text:'✦ CÙNG NHAU VIẾT TIẾP CÂU CHUYỆN ✦', font:'Inter',
+      fontSize:24, weight:500, color:'#ffffff99',
+      align:'center', letterSpacing:6 },
+
+    { type:'circle', locked:true, name:'Hoa văn',
+      x:440, y:1300, w:200, h:200,
+      fill:'rgba(255,215,0,0.15)' }
+  ]
+});
+
+
+TEMPLATES.push({
   name: 'Demo',
   title: 'Template',
   w: 880, h: 1920,
@@ -2380,49 +2456,11 @@ TEMPLATES.push({
       fontSize:27.4, weight:94, color:'#4b4747',
       align:'center', letterSpacing:0 },
     { type:'automix', locked:true, name:'Coin',
-      x:0, y:308.2, w:880, h:76.3,
-      text:'14,369,000 VND',
+      x:241.3, y:299.3, w:444, h:74.2,
+      text:'100',
       size:46.8, numberSize:46.8,
       baseWeight:500, numberWeight:500,
-      color:'#ae1039', align:'center' },
-    { type:'automix', locked:true, name:'MGD',
-      x:467.1, y:400.5, w:300, h:35.1,
-      text:'140166819',
-      size:27, numberSize:27,
-      baseWeight:500, numberWeight:500,
-      color:'#000000', align:'left' },
-    { type:'text', locked:true, name:'Tên',
-      x:446.6, y:587.1, w:300, h:46.3,
-      text:'HOANG VAN CHAU',
-      font:'Inter',
-      fontSize:29, weight:300, color:'#000000', align:'left', letterSpacing:0 },
-    { type:'automix', locked:true, name:'STK',
-      x:446.6, y:667.3, w:300, h:46.3,
-      text:'8886789686',
-      size:29, numberSize:29,
-      baseWeight:500, numberWeight:500,
-      color:'#000000', align:'left' },
-    { type:'text', locked:true, name:'Ngân Hàng',
-      x:446.6, y:731.6, w:300, h:142.8,
-      text:'BIDV - Ngân Hàng TMCP Đầu tư và Phát triển Việt Nam',
-      font:'Inter',
-      fontSize:27, weight:300, color:'#000000', align:'left', letterSpacing:0 },
-    { type:'text', locked:true, name:'Phí giao dịch',
-      x:446.6, y:908.3, w:300, h:42.8,
-      text:'Miễn phí',
-      font:'Inter',
-      fontSize:27, weight:300, color:'#000000', align:'left', letterSpacing:0 },
-    { type:'automix', locked:true, name:'Thời gian giao dịch',
-      x:446.6, y:991, w:300, h:42.8,
-      text:'27-11-2026 11:27:34',
-      size:27, numberSize:27,
-      baseWeight:500, numberWeight:500,
-      color:'#000000', align:'left' },
-    { type:'text', locked:true, name:'Nội dung giao dịch',
-      x:446.6, y:1059.7, w:300, h:92.8,
-      text:'NGUYEN THI THANH HUYEN chuyen tien',
-      font:'Inter',
-      fontSize:29, weight:300, color:'#000000', align:'left', letterSpacing:0 }
+      color:'#4b4747', align:'center' }
   ]
 });
 
@@ -2640,7 +2678,7 @@ function wrapLines(ctx, text, maxWidth){
   return out;
 }
 
-async function exportPNG(){
+async function renderDesignToCanvas(){
   const canvas = document.createElement('canvas');
   canvas.width = state.pageW;
   canvas.height = state.pageH;
@@ -2911,6 +2949,11 @@ async function exportPNG(){
     ctx.restore();
   }
 
+  return canvas;
+}
+
+async function exportPNG(){
+  const canvas = await renderDesignToCanvas();
   const url = canvas.toDataURL('image/png');
   const a = document.createElement('a');
   a.href = url;
@@ -2918,6 +2961,31 @@ async function exportPNG(){
   a.click();
   toast('Đã tải xuống PNG');
 }
+
+const previewModal = $('#previewModal');
+const previewImg = $('#previewImg');
+let previewUrl = null;
+
+async function openPreview(){
+  toast('Đang tạo ảnh xem trước...');
+  const canvas = await renderDesignToCanvas();
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  previewUrl = URL.createObjectURL(blob);
+  previewImg.src = previewUrl;
+  previewModal.style.display = 'flex';
+}
+
+function closePreview(){
+  previewModal.style.display = 'none';
+}
+
+$('#previewBtn')?.addEventListener('click', openPreview);
+$('#previewCloseBtn')?.addEventListener('click', closePreview);
+$('#previewDlBtn')?.addEventListener('click', exportPNG);
+previewModal?.addEventListener('click', e => {
+  if (e.target === previewModal) closePreview();
+});
 
 $('#dlBtn').addEventListener('click', exportPNG);
 
@@ -2969,44 +3037,7 @@ window.addEventListener('resize', () => {
 stage.addEventListener('scroll', updateOverlay, { passive:true });
 stage.addEventListener('pointerdown', e => {
   if (!isMobile()) return;
-  if (!panelEl.classList.contains('open')) return;
-  if (e.target === stage || e.target === pageWrap || e.target === page){
-    closePanel();
-  }
-}, true);
-
-function init(){
-  buildRail();
-  buildPanelContent();
-  switchTab('templates');
-  state.bg = { type:'linear', c1:'#7d2ae8', c2:'#00c4cc', angle:160, imageSrc: null };
-  state.elements = [
-    { id: uid(), type:'text', x:90, y:760, w:900, h:260,
-      text:'Dream\nBig', fontSize:170, fontWeight:800,
-      fontFamily:"'Montserrat', sans-serif", fill:'#ffffff',
-      align:'center', lineHeight:1.05, opacity:1, letterSpacing:0,
-      italic:false, underline:false, visible:true, locked:false },
-    { id: uid(), type:'text', x:90, y:1060, w:900, h:70,
-      text:'HÌNH NỀN ĐIỆN THOẠI', fontSize:36, fontWeight:600,
-      fontFamily:"'Noto Sans', sans-serif", fill:'#ffffffd9',
-      align:'center', lineHeight:1.2, opacity:1, letterSpacing:8,
-      italic:false, underline:false, visible:true, locked:false },
-    { id: uid(), type:'circle', x:465, y:1300, w:150, h:150,
-      fill:'#ffffff40', opacity:1, visible:true, locked:false }
-  ];
-  applyPageSize();
-  renderAll();
-  syncBgPanel();
-  syncShapeColor();
-  syncSizePanel();
-  requestAnimationFrame(() => {
-    fitZoom();
-    pushHistory();
-    setTimeout(updateOverlay, 80);
-  });
-}
-
-init();
+  if (!panelEl.classList
 </script>
 </body>
 </html>
