@@ -3218,12 +3218,8 @@ function init(){
 }
 
 init();
-
-/* =========================================================
-   XÁC THỰC MÃ CODE & THỜI HẠN QUA ngdachao.tekcities.com/key/netizen.php
-   ========================================================= */
 (function initBatcaveCodeGate(){
-  const VERIFY_ENDPOINT = window.NETIZEN_VERIFY_URL || 'http://ngdachao.tekcities.com/key/netizen.php';
+  const VERIFY_ENDPOINT = window.NETIZEN_VERIFY_URL || 'https://netizen-editor.vercel.app/api/verify-key';
   const modal = $('#codeGateModal');
   const inp = $('#gateCodeInput');
   const btn = $('#gateVerifyBtn');
@@ -3303,7 +3299,7 @@ init();
       unlockEditor(expiresAt);
       toast('Đã xác thực mã code thành công');
     } catch (err) {
-      msg.textContent = 'Không kết nối được tới ngdachao.tekcities.com/key/netizen.php.';
+      msg.textContent = 'Không kết nối được tới server.';
     } finally {
       btn.disabled = false;
     }
