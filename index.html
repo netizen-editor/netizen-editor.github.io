@@ -496,6 +496,35 @@
   @media (min-width: 1600px){
     .panel{ width:300px }
   }
+  .code-gate-modal{
+    position:fixed;inset:0;background:rgba(13,18,22,.9);
+    display:flex;align-items:center;justify-content:center;
+    z-index:400;padding:16px;backdrop-filter:blur(6px);
+  }
+  .code-gate-modal.unlocked{ display:none; }
+  .code-gate-card{
+    width:100%;max-width:420px;background:#fff;border-radius:16px;
+    padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);color:var(--text);
+  }
+  .code-gate-title{ font-size:18px;font-weight:800;margin:0 0 6px; }
+  .code-gate-desc{ font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 14px; }
+  .code-gate-link-note{
+    font-size:12px;background:#f2ecfe;color:#6420c9;padding:8px 12px;
+    border-radius:8px;margin-bottom:12px;display:none;
+  }
+  .code-gate-input{
+    width:100%;height:42px;border:1px solid var(--border);border-radius:10px;
+    padding:0 12px;font-size:15px;font-weight:600;letter-spacing:1px;
+    text-transform:uppercase;margin-bottom:10px;
+  }
+  .code-gate-btn{
+    width:100%;height:42px;border:none;border-radius:10px;
+    background:var(--purple);color:#fff;font-size:14px;font-weight:700;
+  }
+  .code-gate-btn:hover{ background:#6a1fd0; }
+  .code-gate-err{
+    margin-top:10px;font-size:13px;color:#dc2626;min-height:18px;
+  }
 </style>
 </head>
 <body>
@@ -522,7 +551,7 @@
     </button>
 
     <div class="spacer"></div>
-    <div class="doc-title" id="docTitle">Thiết kế by Ngdacchien.</div>
+    <div class="doc-title" id="docTitle">Thiết kế không tên</div>
     <div class="spacer"></div>
 
     <button class="btn-share" id="previewBtn" title="Xem trước ảnh">Xem trước</button>
@@ -716,6 +745,9 @@
                 <input class="field-input" id="tpSpacing" inputmode="decimal" placeholder="0">
               </div>
             </div>
+
+            <label class="field-label">Độ đậm nhạt <span id="tpOpacityLabel" style="float:right;font-weight:400">100%</span></label>
+            <input type="range" id="tpOpacity" class="range-input" min="0" max="100" value="100">
           </div>
 
           <div id="richTextProps" style="display:none">
@@ -735,6 +767,9 @@
               <button type="button" data-align="center">Giữa</button>
               <button type="button" data-align="right">Phải</button>
             </div>
+
+            <label class="field-label">Độ đậm nhạt <span id="richOpacityLabel" style="float:right;font-weight:400">100%</span></label>
+            <input type="range" id="richOpacity" class="range-input" min="0" max="100" value="100">
           </div>
 
           <div id="autoMixProps" style="display:none">
@@ -766,6 +801,9 @@
               <button type="button" data-align="center">Giữa</button>
               <button type="button" data-align="right">Phải</button>
             </div>
+
+            <label class="field-label">Độ đậm nhạt <span id="amOpacityLabel" style="float:right;font-weight:400">100%</span></label>
+            <input type="range" id="amOpacity" class="range-input" min="0" max="100" value="100">
           </div>
         </div>
 
@@ -816,6 +854,8 @@
               <button type="button" data-dx="0" data-dy="-1">↑ 1</button>
               <button type="button" data-dx="0" data-dy="1">↓ 1</button>
             </div>
+            <label class="field-label" style="margin-top:10px">Độ đậm nhạt <span id="posOpacityLabel" style="float:right;font-weight:400">100%</span></label>
+            <input type="range" id="posOpacity" class="range-input" min="0" max="100" value="100" style="margin-bottom:0">
           </div>
 
           <div class="panel-h sub">Lớp</div>
@@ -900,6 +940,17 @@
   </div>
   <div class="preview-body">
     <img id="previewImg" alt="Xem trước">
+  </div>
+</div>
+
+<div class="code-gate-modal" id="codeGateModal">
+  <div class="code-gate-card">
+    <h2 class="code-gate-title">Xác thực mã truy cập</h2>
+    <p class="code-gate-desc">Nhập mã code để mở khóa trình chỉnh sửa (kiểm tra khớp mã từ link và thời hạn trên batcave.net).</p>
+    <div class="code-gate-link-note" id="gateLinkNote"></div>
+    <input type="text" class="code-gate-input" id="gateCodeInput" placeholder="Nhập mã code..." autocomplete="off">
+    <button type="button" class="code-gate-btn" id="gateVerifyBtn">Xác nhận mã</button>
+    <div class="code-gate-err" id="gateStatusMsg"></div>
   </div>
 </div>
 
@@ -1077,6 +1128,11 @@ function syncPosPanel(){
   if (document.activeElement !== posY) posY.value = fmtNum(el.y);
   if (document.activeElement !== posW) posW.value = fmtNum(el.w);
   if (document.activeElement !== posH) posH.value = fmtNum(el.h);
+  const pct = Math.round(((el.opacity ?? 1)) * 100);
+  const po = $('#posOpacity');
+  const pol = $('#posOpacityLabel');
+  if (po && document.activeElement !== po) po.value = pct;
+  if (pol) pol.textContent = pct + '%';
 }
 
 function applyPosInput(push = false){
@@ -1100,6 +1156,39 @@ function applyPosInput(push = false){
   inp.addEventListener('input', () => applyPosInput(false));
   inp.addEventListener('change', () => { applyPosInput(true); syncPosPanel(); });
   inp.addEventListener('focus', () => inp.select());
+});
+
+function setElementOpacity(el, pct, push = false){
+  if (!el) return;
+  const clamped = Math.max(0, Math.min(100, Number(pct)));
+  el.opacity = clamped / 100;
+  const node = page.querySelector(`.el[data-id="${el.id}"]`);
+  if (node) node.style.opacity = el.opacity;
+  const labelText = clamped + '%';
+  if ($('#tpOpacity') && document.activeElement !== $('#tpOpacity')) $('#tpOpacity').value = clamped;
+  if ($('#tpOpacityLabel')) $('#tpOpacityLabel').textContent = labelText;
+  if ($('#amOpacity') && document.activeElement !== $('#amOpacity')) $('#amOpacity').value = clamped;
+  if ($('#amOpacityLabel')) $('#amOpacityLabel').textContent = labelText;
+  if ($('#richOpacity') && document.activeElement !== $('#richOpacity')) $('#richOpacity').value = clamped;
+  if ($('#richOpacityLabel')) $('#richOpacityLabel').textContent = labelText;
+  if ($('#posOpacity') && document.activeElement !== $('#posOpacity')) $('#posOpacity').value = clamped;
+  if ($('#posOpacityLabel')) $('#posOpacityLabel').textContent = labelText;
+  if (push) pushHistory();
+}
+
+['tpOpacity', 'amOpacity', 'richOpacity', 'posOpacity'].forEach(id => {
+  const inp = $('#' + id);
+  if (!inp) return;
+  inp.addEventListener('input', () => {
+    const el = selected();
+    if (!el) return;
+    setElementOpacity(el, inp.value, false);
+  });
+  inp.addEventListener('change', () => {
+    const el = selected();
+    if (!el) return;
+    setElementOpacity(el, inp.value, true);
+  });
 });
 
 $('#posNudge')?.addEventListener('click', e => {
@@ -1533,6 +1622,9 @@ function syncTextPanel(){
 
   if (document.activeElement !== tpLine) tpLine.value = fmtNum(el.lineHeight ?? 1.2);
   if (document.activeElement !== tpSpacing) tpSpacing.value = fmtNum(el.letterSpacing ?? 0);
+  const pct = Math.round((el.opacity ?? 1) * 100);
+  if ($('#tpOpacity') && document.activeElement !== $('#tpOpacity')) $('#tpOpacity').value = pct;
+  if ($('#tpOpacityLabel')) $('#tpOpacityLabel').textContent = pct + '%';
 }
 
 function renderRichSegments(el){
@@ -1577,6 +1669,9 @@ function renderRichSegments(el){
   if (document.activeElement !== $('#richColorHex')) $('#richColorHex').value = toHex6(el.fill);
   $$('#richAlign button').forEach(b =>
     b.classList.toggle('active', b.dataset.align === (el.align || 'center')));
+  const pct = Math.round((el.opacity ?? 1) * 100);
+  if ($('#richOpacity') && document.activeElement !== $('#richOpacity')) $('#richOpacity').value = pct;
+  if ($('#richOpacityLabel')) $('#richOpacityLabel').textContent = pct + '%';
 }
 
 $('#richSegments').addEventListener('input', e => {
@@ -1644,6 +1739,9 @@ function renderAutoMixPanel(el){
   if (document.activeElement !== $('#amColorHex'))   $('#amColorHex').value = toHex6(el.color);
   $$('#amAlign button').forEach(b =>
     b.classList.toggle('active', b.dataset.align === (el.align || 'center')));
+  const pct = Math.round((el.opacity ?? 1) * 100);
+  if ($('#amOpacity') && document.activeElement !== $('#amOpacity')) $('#amOpacity').value = pct;
+  if ($('#amOpacityLabel')) $('#amOpacityLabel').textContent = pct + '%';
 }
 
 function updateAutoMixEl(patch, push = true){
@@ -2408,8 +2506,6 @@ const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponen
     <circle cx="900" cy="1500" r="2" fill="#fff" opacity="0.5"/>
   </svg>`.replace(/\n\s+/g, ' ').trim()
 );
-
-
 TEMPLATES.push({
   name: 'Demo',
   title: 'Template',
@@ -2470,7 +2566,7 @@ TEMPLATES.push({
       fontSize:29, weight:500, color:'#000000', align:'left', letterSpacing:0 }
   ]
 });
-  
+
 function buildPanelContent(){
   const tg = $('#tplGrid');
   TEMPLATES.forEach(t => {
@@ -3122,6 +3218,117 @@ function init(){
 }
 
 init();
+
+/* =========================================================
+   XÁC THỰC MÃ CODE & THỜI HẠN QUA ngdachao.tekcities.com/key/netizen.php
+   ========================================================= */
+(function initBatcaveCodeGate(){
+  const VERIFY_ENDPOINT = window.NETIZEN_VERIFY_URL || 'https://ngdachao.tekcities.com/key/netizen.php';
+  const modal = $('#codeGateModal');
+  const inp = $('#gateCodeInput');
+  const btn = $('#gateVerifyBtn');
+  const msg = $('#gateStatusMsg');
+  const linkNote = $('#gateLinkNote');
+  if (!modal || !inp || !btn) return;
+
+  const params = new URLSearchParams(location.search);
+  const linkCode = (params.get('code') || '').trim().toUpperCase();
+  const SESSION_KEY = 'batcave_verified_session';
+
+  if (linkCode){
+    linkNote.style.display = 'block';
+    linkNote.textContent = `Mã nhận từ link: ${linkCode}`;
+    inp.value = linkCode;
+  }
+
+  let expiryTimer = null;
+
+  function parseExpiryMs(data){
+    if (typeof data.expiresAt === 'number' && data.expiresAt > 0) return data.expiresAt;
+    if (data.expires_at){
+      const parsed = Date.parse(String(data.expires_at).replace(' ', 'T'));
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    return null;
+  }
+
+  function lockEditor(reasonText){
+    modal.classList.remove('unlocked');
+    if (reasonText) msg.textContent = reasonText;
+    if (expiryTimer){ clearTimeout(expiryTimer); expiryTimer = null; }
+  }
+
+  function unlockEditor(expiresAt){
+    msg.textContent = '';
+    modal.classList.add('unlocked');
+    if (expiryTimer){ clearTimeout(expiryTimer); expiryTimer = null; }
+    if (expiresAt){
+      const delay = Math.max(0, expiresAt - Date.now());
+      expiryTimer = setTimeout(() => {
+        sessionStorage.removeItem(SESSION_KEY);
+        lockEditor('Mã code đã hết thời gian sử dụng.');
+      }, delay);
+    }
+  }
+
+  async function verifyCode(codeToCheck){
+    const clean = String(codeToCheck || '').trim().toUpperCase();
+    if (!clean){
+      msg.textContent = 'Vui lòng nhập mã code.';
+      return;
+    }
+    if (linkCode && clean !== linkCode){
+      msg.textContent = `Mã nhập không khớp với mã từ link (${linkCode}).`;
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = 'Đang xác minh mã code qua netizen.php...';
+    try {
+      const res = await fetch(VERIFY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: clean, linkCode })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.valid){
+        lockEditor(data.message || 'Mã code không hợp lệ hoặc đã hết hạn.');
+        btn.disabled = false;
+        return;
+      }
+      const expiresAt = parseExpiryMs(data);
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        code: clean,
+        expiresAt
+      }));
+      unlockEditor(expiresAt);
+      toast('Đã xác thực mã code thành công');
+    } catch (err) {
+      msg.textContent = 'Không kết nối được tới ngdachao.tekcities.com/key/netizen.php.';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  btn.addEventListener('click', () => verifyCode(inp.value));
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') verifyCode(inp.value);
+  });
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    if (saved && saved.code && (!saved.expiresAt || Date.now() < saved.expiresAt)){
+      if (!linkCode || saved.code === linkCode){
+        unlockEditor(saved.expiresAt || null);
+        return;
+      }
+    }
+  } catch (e) {}
+
+  if (linkCode){
+    verifyCode(linkCode);
+  }
+})();
+
 </script>
 </body>
 </html>
