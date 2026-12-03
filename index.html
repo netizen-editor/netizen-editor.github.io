@@ -7,7 +7,7 @@
 <title>Netizen Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#f3f4f7; --surface:#ffffff; --border:#e5e7ec;--text:#0d1216; --muted:#6b7280; --hover:#f3f4f7; --purple:#7d2ae8; --purple-soft:#f2ecfe; --teal:#00c4cc; --grad:linear-gradient(90deg,#00c4cc,#7d2ae8); --shadow:0 2px 10px rgba(13,18,22,.08); --rail-h:60px;}
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -503,7 +503,7 @@
 <div class="app">
   <!-- ================= TOPBAR ================= -->
   <header class="topbar">
-    
+ 
     <nav class="menu">
       <button class="menu-btn" data-menu="file">Tệp
         <svg viewBox="0 0 24 24" fill="none"><path d="m16.4 9.2-4.2 4.2a.25.25 0 0 1-.36 0L7.62 9.22a.75.75 0 1 0-1.06 1.06l4.2 4.21a1.75 1.75 0 0 0 2.47-.005l4.2-4.207a.75.75 0 0 0-1.05-1.06Z" fill="currentColor"/></svg>
@@ -523,11 +523,11 @@
     </button>
 
     <div class="spacer"></div>
-    <div class="doc-title" id="docTitle">@by ngdacchien</div>
+    <div class="doc-title" id="docTitle">@ngdacchien</div>
     <div class="spacer"></div>
 
-    
     <button class="btn-share" id="previewBtn" title="Xem trước ảnh">Xem trước</button>
+    <button class="btn-share">Chia sẻ</button>
 
     <button class="btn-download" id="dlBtn">
       <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v10m0 0 3.5-3.5M12 13 8.5 9.5M4.5 16.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1276,12 +1276,11 @@ function createNode(el){
     node.textContent = el.text;
     node.style.fontSize      = el.fontSize + 'px';
     node.style.fontFamily    = el.fontFamily;
-    node.style.fontWeight    = el.fontWeight;
+    node.style.fontWeight    = Math.min(900, Math.max(100, Number(el.fontWeight) || 400));
     node.style.fontStyle     = el.italic ? 'italic' : 'normal';
     node.style.textDecoration = el.underline ? 'underline' : 'none';
     node.style.color         = el.fill;
     node.style.forcedColorAdjust = 'none';
-    node.style.textShadow    = `0 0 0 ${el.fill}`;
     node.style.textAlign     = el.align || 'center';
     node.style.lineHeight    = (el.lineHeight || 1.2);
     node.style.letterSpacing = (el.letterSpacing || 0) + 'px';
@@ -1295,7 +1294,6 @@ function createNode(el){
                               : el.align === 'right' ? 'flex-end' : 'center';
     node.style.color = el.fill;
     node.style.forcedColorAdjust = 'none';
-    node.style.textShadow = `0 0 0 ${el.fill}`;
     node.style.whiteSpace = 'nowrap';
     el.segments.forEach(seg => {
       const span = document.createElement('span');
@@ -1311,7 +1309,6 @@ function createNode(el){
     node.style.textAlign = el.align || 'left';
     node.style.color = el.color;
     node.style.forcedColorAdjust = 'none';
-    node.style.textShadow = `0 0 0 ${el.color}`;
     node.style.whiteSpace = 'pre-wrap';
     node.style.overflowWrap = 'break-word';
     node.style.wordBreak = 'break-word';
@@ -2444,7 +2441,7 @@ TEMPLATES.push({
       x:446.6, y:587.1, w:300, h:46.3,
       text:'HOANG VAN CHAU',
       font:'Inter',
-      fontSize:29, weight:300, color:'#000000', align:'left', letterSpacing:0 },
+      fontSize:29, weight:500, color:'#000000', align:'left', letterSpacing:0 },
     { type:'automix', locked:true, name:'STK',
       x:446.6, y:667.3, w:300, h:46.3,
       text:'8886789686',
@@ -2455,12 +2452,12 @@ TEMPLATES.push({
       x:446.6, y:731.6, w:300, h:142.8,
       text:'BIDV - Ngân Hàng TMCP Đầu tư và Phát triển Việt Nam',
       font:'Inter',
-      fontSize:27, weight:300, color:'#000000', align:'left', letterSpacing:0 },
+      fontSize:27, weight:500, color:'#000000', align:'left', letterSpacing:0 },
     { type:'text', locked:true, name:'Phí giao dịch',
       x:446.6, y:908.3, w:300, h:42.8,
       text:'Miễn phí',
       font:'Inter',
-      fontSize:27, weight:300, color:'#000000', align:'left', letterSpacing:0 },
+      fontSize:27, weight:500, color:'#000000', align:'left', letterSpacing:0 },
     { type:'automix', locked:true, name:'Thời gian giao dịch',
       x:446.6, y:991, w:300, h:42.8,
       text:'27-11-2026 11:27:34',
@@ -2471,7 +2468,7 @@ TEMPLATES.push({
       x:446.6, y:1059.7, w:300, h:92.8,
       text:'NGUYEN THI THANH HUYEN chuyen tien',
       font:'Inter',
-      fontSize:29, weight:300, color:'#000000', align:'left', letterSpacing:0 }
+      fontSize:29, weight:500, color:'#000000', align:'left', letterSpacing:0 }
   ]
 });
 
@@ -2740,7 +2737,8 @@ async function renderCanvas(){
     if (el.type === 'text'){
       ctx.fillStyle = el.fill;
       ctx.strokeStyle = el.fill;
-      ctx.font = `${el.italic ? 'italic ' : ''}${el.fontWeight} ${el.fontSize}px ${el.fontFamily}`;
+      const fw = Math.min(900, Math.max(100, Number(el.fontWeight) || 400));
+      ctx.font = `${el.italic ? 'italic ' : ''}${fw} ${el.fontSize}px ${el.fontFamily}`;
       ctx.textBaseline = 'middle';
       ctx.textAlign = el.align === 'left' ? 'left' : el.align === 'right' ? 'right' : 'center';
 
