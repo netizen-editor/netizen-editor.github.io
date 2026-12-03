@@ -2409,6 +2409,7 @@ const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponen
   </svg>`.replace(/\n\s+/g, ' ').trim()
 );
 
+
 TEMPLATES.push({
   name: 'Demo',
   title: 'Template',
@@ -2439,7 +2440,7 @@ TEMPLATES.push({
       x:446.6, y:587.1, w:300, h:46.3,
       text:'HOANG VAN CHAU',
       font:'Inter',
-      fontSize:29, weight:300, color:'#000000', align:'left', letterSpacing:0 },
+      fontSize:29, weight:500, color:'#000000', align:'left', letterSpacing:0 },
     { type:'automix', locked:true, name:'STK',
       x:446.6, y:667.3, w:300, h:46.3,
       text:'8886789686',
@@ -2450,12 +2451,12 @@ TEMPLATES.push({
       x:446.6, y:731.6, w:300, h:142.8,
       text:'BIDV - Ngân Hàng TMCP Đầu tư và Phát triển Việt Nam',
       font:'Inter',
-      fontSize:27, weight:300, color:'#000000', align:'left', letterSpacing:0 },
+      fontSize:27, weight:500, color:'#000000', align:'left', letterSpacing:0 },
     { type:'text', locked:true, name:'Phí giao dịch',
       x:446.6, y:908.3, w:300, h:42.8,
       text:'Miễn phí',
       font:'Inter',
-      fontSize:27, weight:300, color:'#000000', align:'left', letterSpacing:0 },
+      fontSize:27, weight:500, color:'#000000', align:'left', letterSpacing:0 },
     { type:'automix', locked:true, name:'Thời gian giao dịch',
       x:446.6, y:991, w:300, h:42.8,
       text:'27-11-2026 11:27:34',
@@ -2466,10 +2467,10 @@ TEMPLATES.push({
       x:446.6, y:1059.7, w:300, h:92.8,
       text:'NGUYEN THI THANH HUYEN chuyen tien',
       font:'Inter',
-      fontSize:29, weight:300, color:'#000000', align:'left', letterSpacing:0 }
+      fontSize:29, weight:500, color:'#000000', align:'left', letterSpacing:0 }
   ]
 });
-
+  
 function buildPanelContent(){
   const tg = $('#tplGrid');
   TEMPLATES.forEach(t => {
