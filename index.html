@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
 <title>Netizen Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,6 +101,41 @@
     position:absolute;top:0;left:0;
     transform-origin:top left;overflow:hidden;
     box-shadow:0 4px 28px rgba(13,18,22,.16);background:#fff;
+    color-scheme:light only;
+    forced-color-adjust:none;
+  }
+  .page *, .preview-modal, .preview-modal *{
+    color-scheme:light only;
+    forced-color-adjust:none;
+  }
+  /* Modal Xem trước */
+  .preview-modal{
+    position:fixed;inset:0;background:rgba(13,18,22,.82);
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    z-index:250;padding:16px;backdrop-filter:blur(4px);
+  }
+  .preview-modal.open{ display:flex; }
+  .preview-top{
+    width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;
+    color:#fff;margin-bottom:12px;gap:12px;
+  }
+  .preview-title{ font-size:15px;font-weight:600;color:#fff; }
+  .preview-actions{ display:flex;gap:8px;align-items:center; }
+  .preview-btn{
+    border:none;border-radius:8px;height:36px;padding:0 14px;font-size:13px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .preview-btn.dl{ background:var(--purple);color:#fff; }
+  .preview-btn.dl:hover{ background:#6a1fd0; }
+  .preview-btn.close{ background:rgba(255,255,255,.15);color:#fff; }
+  .preview-btn.close:hover{ background:rgba(255,255,255,.25); }
+  .preview-body{
+    flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;
+    overflow:auto;
+  }
+  .preview-body img{
+    max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;
+    box-shadow:0 12px 40px rgba(0,0,0,.45);background:#fff;
   }
   .el{ position:absolute; }
   .el-image img{ width:100%;height:100%;object-fit:cover;display:block;pointer-events:none }
@@ -397,7 +433,8 @@
 
   @media (max-width: 900px){
     .topbar{ height:52px; padding:0 8px; gap:2px; }
-    .menu, .topbar > .vsep, .chip-pro, #analyticsBtn, .btn-share{ display:none }
+    .menu, .topbar > .vsep, .chip-pro, #analyticsBtn, .btn-share:not(#previewBtn){ display:none }
+    #previewBtn{ display:inline-flex; align-items:center; height:34px; padding:0 10px; font-size:13px; }
     .doc-title{ padding:4px 6px; font-size:13px; max-width:110px; }
     .btn-download{ height:34px; padding:0 10px; font-size:13px; }
     .btn-download .dl-text{ display:none; }
@@ -499,12 +536,9 @@
       <svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M17.75 18h3.5a.75.75 0 1 1 0 1.5H2.75a.75.75 0 1 1 0-1.5h3.5v-6.25a.75.75 0 1 1 1.5 0V18h3.5V3.75a.75.75 0 1 1 1.5 0V18h3.5V7.75a.75.75 0 1 1 1.5 0V18z"/></svg>
     </button>
 
+    <button class="btn-share" id="previewBtn" title="Xem trước ảnh">Xem trước</button>
     <button class="btn-share">Chia sẻ</button>
 
-    <button class="icon-btn" id="previewBtn" title="Xem trước ảnh">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
-    </button>
-        
     <button class="btn-download" id="dlBtn">
       <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v10m0 0 3.5-3.5M12 13 8.5 9.5M4.5 16.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="dl-text">Tải xuống</span>
@@ -514,6 +548,7 @@
       <button class="dd-item" data-act="new">Thiết kế mới</button>
       <button class="dd-item" data-act="rename">Đổi tên thiết kế</button>
       <div class="dd-sep"></div>
+      <button class="dd-item" data-act="preview">Xem trước ảnh</button>
       <button class="dd-item" data-act="export">Tải xuống PNG <span class="kbd">Ctrl+S</span></button>
       <button class="dd-item" data-act="copy">Sao chép liên kết</button>
     </div>
@@ -866,24 +901,25 @@
     </div>
   </div>
 </div>
-<div id="previewModal" style="display:none;position:fixed;inset:0;background:rgba(13,18,22,.72);z-index:160;align-items:center;justify-content:center;padding:20px">
-  <div style="background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)">
-      <b style="font-size:15px">Xem trước ảnh xuất</b>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button type="button" class="btn-download" id="previewDlBtn" style="height:34px;padding:0 14px;font-size:13px">Tải PNG</button>
-        <button type="button" id="previewCloseBtn" class="icon-btn" title="Đóng">✕</button>
-      </div>
-    </div>
-    <div style="padding:16px;overflow:auto;display:flex;justify-content:center;align-items:center;background:var(--bg);flex:1">
-      <img id="previewImg" alt="Xem trước" style="max-width:100%;max-height:68vh;object-fit:contain;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.15);background:#fff">
+
+<div class="preview-modal" id="previewModal">
+  <div class="preview-top">
+    <div class="preview-title" id="previewInfo">Xem trước ảnh</div>
+    <div class="preview-actions">
+      <button class="preview-btn dl" id="previewDlBtn">Tải xuống PNG</button>
+      <button class="preview-btn close" id="previewCloseBtn">Đóng</button>
     </div>
   </div>
+  <div class="preview-body">
+    <img id="previewImg" alt="Xem trước">
+  </div>
 </div>
+
 <div class="coord-badge" id="coordBadge"></div>
 <div class="toast" id="toast"></div>
+
 <script>
-  /* =========================================================
+/* =========================================================
    HẰNG SỐ & TIỆN ÍCH
    ========================================================= */
 const PAGE_W = 1080, PAGE_H = 1920;
@@ -1254,6 +1290,8 @@ function createNode(el){
     node.style.fontStyle     = el.italic ? 'italic' : 'normal';
     node.style.textDecoration = el.underline ? 'underline' : 'none';
     node.style.color         = el.fill;
+    node.style.forcedColorAdjust = 'none';
+    node.style.textShadow    = `0 0 0 ${el.fill}`;
     node.style.textAlign     = el.align || 'center';
     node.style.lineHeight    = (el.lineHeight || 1.2);
     node.style.letterSpacing = (el.letterSpacing || 0) + 'px';
@@ -1266,6 +1304,8 @@ function createNode(el){
     node.style.justifyContent = el.align === 'left' ? 'flex-start'
                               : el.align === 'right' ? 'flex-end' : 'center';
     node.style.color = el.fill;
+    node.style.forcedColorAdjust = 'none';
+    node.style.textShadow = `0 0 0 ${el.fill}`;
     node.style.whiteSpace = 'nowrap';
     el.segments.forEach(seg => {
       const span = document.createElement('span');
@@ -1280,6 +1320,8 @@ function createNode(el){
     node.style.display = 'block';
     node.style.textAlign = el.align || 'left';
     node.style.color = el.color;
+    node.style.forcedColorAdjust = 'none';
+    node.style.textShadow = `0 0 0 ${el.color}`;
     node.style.whiteSpace = 'pre-wrap';
     node.style.overflowWrap = 'break-word';
     node.style.wordBreak = 'break-word';
@@ -2056,6 +2098,7 @@ $$('.dd-item').forEach(item => {
     if (act === 'redo') redo();
     if (act === 'duplicate') duplicateSelected();
     if (act === 'delete') deleteSelected();
+    if (act === 'preview') openPreview();
     if (act === 'export') exportPNG();
     if (act === 'clear'){ state.elements = []; select(null); renderAll(); pushHistory(); toast('Đã xóa tất cả'); }
     if (act === 'new'){
@@ -2678,7 +2721,7 @@ function wrapLines(ctx, text, maxWidth){
   return out;
 }
 
-async function renderDesignToCanvas(){
+async function renderCanvas(){
   const canvas = document.createElement('canvas');
   canvas.width = state.pageW;
   canvas.height = state.pageH;
@@ -2953,7 +2996,7 @@ async function renderDesignToCanvas(){
 }
 
 async function exportPNG(){
-  const canvas = await renderDesignToCanvas();
+  const canvas = await renderCanvas();
   const url = canvas.toDataURL('image/png');
   const a = document.createElement('a');
   a.href = url;
@@ -2962,29 +3005,23 @@ async function exportPNG(){
   toast('Đã tải xuống PNG');
 }
 
-const previewModal = $('#previewModal');
-const previewImg = $('#previewImg');
-let previewUrl = null;
-
 async function openPreview(){
-  toast('Đang tạo ảnh xem trước...');
-  const canvas = await renderDesignToCanvas();
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-  previewUrl = URL.createObjectURL(blob);
-  previewImg.src = previewUrl;
-  previewModal.style.display = 'flex';
+  const editing = page.querySelector('.el[data-editing="1"]');
+  if (editing) stopEditing(editing);
+  toast('Đang tạo bản xem trước...');
+  const canvas = await renderCanvas();
+  $('#previewImg').src = canvas.toDataURL('image/png');
+  $('#previewInfo').textContent = `Xem trước (${state.pageW} × ${state.pageH} px)`;
+  $('#previewModal').classList.add('open');
 }
 
-function closePreview(){
-  previewModal.style.display = 'none';
-}
-
-$('#previewBtn')?.addEventListener('click', openPreview);
-$('#previewCloseBtn')?.addEventListener('click', closePreview);
-$('#previewDlBtn')?.addEventListener('click', exportPNG);
-previewModal?.addEventListener('click', e => {
-  if (e.target === previewModal) closePreview();
+$('#previewBtn').addEventListener('click', openPreview);
+$('#previewCloseBtn').addEventListener('click', () => $('#previewModal').classList.remove('open'));
+$('#previewDlBtn').addEventListener('click', exportPNG);
+$('#previewModal').addEventListener('click', e => {
+  if (e.target === $('#previewModal') || e.target === $('.preview-body')) {
+    $('#previewModal').classList.remove('open');
+  }
 });
 
 $('#dlBtn').addEventListener('click', exportPNG);
@@ -3007,7 +3044,7 @@ window.addEventListener('keydown', e => {
   if (mod && e.key.toLowerCase() === 'd'){ e.preventDefault(); duplicateSelected(); return; }
   if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); exportPNG(); return; }
   if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); deleteSelected(); return; }
-  if (e.key === 'Escape'){ select(null); return; }
+  if (e.key === 'Escape'){ if ($('#previewModal').classList.contains('open')){ $('#previewModal').classList.remove('open'); return; } select(null); return; }
   const el = selected();
   if (el && e.key.startsWith('Arrow') && !el.locked){
     e.preventDefault();
@@ -3037,7 +3074,44 @@ window.addEventListener('resize', () => {
 stage.addEventListener('scroll', updateOverlay, { passive:true });
 stage.addEventListener('pointerdown', e => {
   if (!isMobile()) return;
-  if (!panelEl.classList
+  if (!panelEl.classList.contains('open')) return;
+  if (e.target === stage || e.target === pageWrap || e.target === page){
+    closePanel();
+  }
+}, true);
+
+function init(){
+  buildRail();
+  buildPanelContent();
+  switchTab('templates');
+  state.bg = { type:'linear', c1:'#7d2ae8', c2:'#00c4cc', angle:160, imageSrc: null };
+  state.elements = [
+    { id: uid(), type:'text', x:90, y:760, w:900, h:260,
+      text:'Dream\nBig', fontSize:170, fontWeight:800,
+      fontFamily:"'Montserrat', sans-serif", fill:'#ffffff',
+      align:'center', lineHeight:1.05, opacity:1, letterSpacing:0,
+      italic:false, underline:false, visible:true, locked:false },
+    { id: uid(), type:'text', x:90, y:1060, w:900, h:70,
+      text:'HÌNH NỀN ĐIỆN THOẠI', fontSize:36, fontWeight:600,
+      fontFamily:"'Noto Sans', sans-serif", fill:'#ffffffd9',
+      align:'center', lineHeight:1.2, opacity:1, letterSpacing:8,
+      italic:false, underline:false, visible:true, locked:false },
+    { id: uid(), type:'circle', x:465, y:1300, w:150, h:150,
+      fill:'#ffffff40', opacity:1, visible:true, locked:false }
+  ];
+  applyPageSize();
+  renderAll();
+  syncBgPanel();
+  syncShapeColor();
+  syncSizePanel();
+  requestAnimationFrame(() => {
+    fitZoom();
+    pushHistory();
+    setTimeout(updateOverlay, 80);
+  });
+}
+
+init();
 </script>
 </body>
 </html>
