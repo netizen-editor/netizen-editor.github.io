@@ -466,6 +466,8 @@
 <div class="app">
   <!-- ================= TOPBAR ================= -->
   <header class="topbar">
+    <button class="logo" title="Trang chủ"><span class="logo-mark">C</span></button>
+
     <nav class="menu">
       <button class="menu-btn" data-menu="file">Tệp
         <svg viewBox="0 0 24 24" fill="none"><path d="m16.4 9.2-4.2 4.2a.25.25 0 0 1-.36 0L7.62 9.22a.75.75 0 1 0-1.06 1.06l4.2 4.21a1.75 1.75 0 0 0 2.47-.005l4.2-4.207a.75.75 0 0 0-1.05-1.06Z" fill="currentColor"/></svg>
@@ -485,8 +487,17 @@
     </button>
 
     <div class="spacer"></div>
-    <div class="doc-title" id="docTitle">@ngdacchien</div>
+    <div class="doc-title" id="docTitle">Thiết kế không tên</div>
     <div class="spacer"></div>
+
+    <button class="chip-pro">
+      <svg width="15" height="15" viewBox="0 0 16 16"><path fill="currentColor" d="M7.51 4.87C7.01 6.27 6.45 6.95 5.94 7c-.57.07-1.07-.18-1.54-.8a.54.54 0 0 0-.1-.1 1 1 0 1 0-.8.4l.01.12.82 3.24A1.5 1.5 0 0 0 5.78 11h4.44a1.5 1.5 0 0 0 1.45-1.14l.82-3.24a.54.54 0 0 0 .01-.12 1 1 0 1 0-.8-.4.54.54 0 0 0-.1.09c-.49.62-1 .87-1.54.81-.5-.05-1.04-.74-1.57-2.13a1 1 0 1 0-.98 0zM11 11.75a.5.5 0 1 1 0 1H5a.5.5 0 1 1 0-1h6z"/></svg>
+      Giảm 50%
+    </button>
+
+    <button class="icon-btn" id="analyticsBtn" title="Phân tích">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M17.75 18h3.5a.75.75 0 1 1 0 1.5H2.75a.75.75 0 1 1 0-1.5h3.5v-6.25a.75.75 0 1 1 1.5 0V18h3.5V3.75a.75.75 0 1 1 1.5 0V18h3.5V7.75a.75.75 0 1 1 1.5 0V18z"/></svg>
+    </button>
 
     <button class="btn-share">Chia sẻ</button>
 
@@ -2434,6 +2445,7 @@ TEMPLATES.push({
       fontSize:29, weight:300, color:'#000000', align:'left', letterSpacing:0 }
   ]
 });
+
 function buildPanelContent(){
   const tg = $('#tplGrid');
   TEMPLATES.forEach(t => {
