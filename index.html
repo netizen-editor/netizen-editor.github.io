@@ -2512,7 +2512,7 @@ TEMPLATES.push({
   c1: '#2d0a4e', c2: '#1a0b2e',
   bgC1: '#2d0a4e', bgC2: '#1a0b2e',
   elements: [
-    { type:'text', locked:true, visible: true, name:'Thời gian',
+    { type:'text', locked:true, visible: false, name:'Thời gian',
       x:70.9, y:31.5, w:94, h:43.7,
       text:'11:27', font:'Noto Sans',
       fontSize:27.4, weight:94, color:'#4b4747',
@@ -2674,7 +2674,7 @@ function applyTemplate(t){
         x: def.x, y: def.y, w: def.w, h: def.h,
         opacity: 1,
         locked: !!def.locked,
-        visible: true,
+        visible: def.visible !== false,
         name: def.name || ''
       };
 
