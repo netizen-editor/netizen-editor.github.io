@@ -593,83 +593,44 @@
           <div class="grid-2" id="tplGrid"></div>
         </div>
 
-        <!-- Thành phần -->
-        <div class="panel-page" data-page="elements">
-          <div class="panel-h">Ảnh nền</div>
-          <button class="text-btn" id="bgImageBtn" style="margin:0">Chọn ảnh nền</button>
-          <button class="text-btn" id="bgImageClear" style="display:none;margin-top:6px">Xóa ảnh nền</button>
-          <input type="file" id="bgImageInput" accept="image/*" hidden>
-          <div id="bgImagePreview" style="display:none;margin-top:8px">
-            <img id="bgImageThumb" style="width:100%;border-radius:8px;border:1px solid var(--border);display:block">
-          </div>
-
-          <div class="panel-h sub">Kích thước thiết kế</div>
-          <div class="field-grid">
-            <div>
-              <label class="field-label">Rộng (px)</label>
-              <input class="field-input" id="sizeW" inputmode="numeric" value="1080">
+        <!-- Lớp -->
+        <div class="panel-page" data-page="layers">
+          <div class="panel-h">Vị trí &amp; kích thước</div>
+          <div id="posEmpty" class="empty-note" style="padding:10px 6px">Chọn một thành phần để xem hoặc chỉnh X, Y, W, H.</div>
+          <div id="posPanel" class="pos-box" style="display:none">
+            <div class="pos-grid">
+              <div class="pos-field">
+                <label>X</label>
+                <input class="field-input" id="posX" inputmode="decimal">
+              </div>
+              <div class="pos-field">
+                <label>Y</label>
+                <input class="field-input" id="posY" inputmode="decimal">
+              </div>
+              <div class="pos-field">
+                <label>Rộng (W)</label>
+                <input class="field-input" id="posW" inputmode="decimal">
+              </div>
+              <div class="pos-field">
+                <label>Cao (H)</label>
+                <input class="field-input" id="posH" inputmode="decimal">
+              </div>
             </div>
-            <div>
-              <label class="field-label">Cao (px)</label>
-              <input class="field-input" id="sizeH" inputmode="numeric" value="1920">
+            <div class="pos-nudge" id="posNudge">
+              <button type="button" data-dx="-1" data-dy="0">← 1</button>
+              <button type="button" data-dx="1" data-dy="0">→ 1</button>
+              <button type="button" data-dx="0" data-dy="-1">↑ 1</button>
+              <button type="button" data-dx="0" data-dy="1">↓ 1</button>
             </div>
-          </div>
-          <div class="btn-group" style="margin-top:8px">
-            <button type="button" data-preset="1080x1920">9:16</button>
-            <button type="button" data-preset="1080x1080">1:1</button>
-            <button type="button" data-preset="1920x1080">16:9</button>
-            <button type="button" data-preset="1080x1350">4:5</button>
+            <label class="field-label" style="margin-top:10px">Độ đậm nhạt <span id="posOpacityLabel" style="float:right;font-weight:400">100%</span></label>
+            <input type="range" id="posOpacity" class="range-input" min="0" max="100" value="100" style="margin-bottom:0">
           </div>
 
-          <div class="panel-h sub">Nền</div>
-          <div class="btn-group" id="bgTypeToggle" style="margin-bottom:12px">
-            <button type="button" data-bgtype="solid">Màu đơn</button>
-            <button type="button" data-bgtype="linear">Chuyển sắc</button>
-          </div>
-
-          <label class="field-label">Màu 1</label>
-          <div class="color-row">
-            <input type="color" id="bgColor1" class="color-picker" value="#7d2ae8">
-            <input type="text" id="bgHex1" class="field-input" placeholder="#7d2ae8">
-          </div>
-
-          <div id="bgColor2Row">
-            <label class="field-label">Màu 2</label>
-            <div class="color-row">
-              <input type="color" id="bgColor2" class="color-picker" value="#00c4cc">
-              <input type="text" id="bgHex2" class="field-input" placeholder="#00c4cc">
-            </div>
-          </div>
-
-          <div id="bgAngleRow">
-            <label class="field-label">Góc xoay <span id="bgAngleLabel" style="float:right;font-weight:400">160°</span></label>
-            <input type="range" id="bgAngle" class="range-input" min="0" max="360" value="160">
-          </div>
-
-          <div class="panel-h sub">Màu nhanh</div>
-          <div class="swatches" id="bgSwatches"></div>
-
-          <div class="panel-h sub">Hình dạng cơ bản</div>
-          <div class="grid-3" style="margin-bottom:18px">
-            <button class="shape-btn" data-shape="rect"><span class="sh sh-rect"></span></button>
-            <button class="shape-btn" data-shape="circle"><span class="sh sh-circle"></span></button>
-            <button class="shape-btn" data-shape="triangle"><span class="sh sh-tri"></span></button>
-            <button class="shape-btn" data-shape="star"><span class="sh sh-star"></span></button>
-            <button class="shape-btn" data-shape="diamond"><span class="sh sh-diamond"></span></button>
-            <button class="shape-btn" data-shape="pill"><span class="sh sh-pill"></span></button>
-            <button class="shape-btn" data-shape="ring"><span class="sh sh-ring"></span></button>
-            <button class="shape-btn" data-shape="line"><span class="sh sh-line"></span></button>
-            <button class="shape-btn" data-shape="arrow"><span class="sh sh-arrow"></span></button>
-          </div>
-
-          <div class="panel-h sub">Màu hình khối</div>
-          <div class="swatches" id="shapeSwatches" style="margin-bottom:10px"></div>
-          <div class="color-row">
-            <input type="color" id="shapeColorPicker" class="color-picker" value="#0d1216">
-            <input type="text" id="shapeColorHex" class="field-input" placeholder="#0d1216">
-          </div>
+          <div class="panel-h sub">Lớp</div>
+          <div id="layerList"></div>
         </div>
 
+        
         <!-- Văn bản -->
         <div class="panel-page" data-page="text">
           <div class="panel-h">Thêm văn bản</div>
@@ -824,42 +785,81 @@
           <div class="panel-h">Công cụ</div>
           <div class="empty-note">Bút vẽ, xóa nền, làm mờ, phóng to ảnh…<br>(Bản demo chưa bao gồm)</div>
         </div>
-
-        <!-- Lớp -->
-        <div class="panel-page" data-page="layers">
-          <div class="panel-h">Vị trí &amp; kích thước</div>
-          <div id="posEmpty" class="empty-note" style="padding:10px 6px">Chọn một thành phần để xem hoặc chỉnh X, Y, W, H.</div>
-          <div id="posPanel" class="pos-box" style="display:none">
-            <div class="pos-grid">
-              <div class="pos-field">
-                <label>X</label>
-                <input class="field-input" id="posX" inputmode="decimal">
-              </div>
-              <div class="pos-field">
-                <label>Y</label>
-                <input class="field-input" id="posY" inputmode="decimal">
-              </div>
-              <div class="pos-field">
-                <label>Rộng (W)</label>
-                <input class="field-input" id="posW" inputmode="decimal">
-              </div>
-              <div class="pos-field">
-                <label>Cao (H)</label>
-                <input class="field-input" id="posH" inputmode="decimal">
-              </div>
-            </div>
-            <div class="pos-nudge" id="posNudge">
-              <button type="button" data-dx="-1" data-dy="0">← 1</button>
-              <button type="button" data-dx="1" data-dy="0">→ 1</button>
-              <button type="button" data-dx="0" data-dy="-1">↑ 1</button>
-              <button type="button" data-dx="0" data-dy="1">↓ 1</button>
-            </div>
-            <label class="field-label" style="margin-top:10px">Độ đậm nhạt <span id="posOpacityLabel" style="float:right;font-weight:400">100%</span></label>
-            <input type="range" id="posOpacity" class="range-input" min="0" max="100" value="100" style="margin-bottom:0">
+<!-- Thành phần -->
+        <div class="panel-page" data-page="elements">
+          <div class="panel-h">Ảnh nền</div>
+          <button class="text-btn" id="bgImageBtn" style="margin:0">Chọn ảnh nền</button>
+          <button class="text-btn" id="bgImageClear" style="display:none;margin-top:6px">Xóa ảnh nền</button>
+          <input type="file" id="bgImageInput" accept="image/*" hidden>
+          <div id="bgImagePreview" style="display:none;margin-top:8px">
+            <img id="bgImageThumb" style="width:100%;border-radius:8px;border:1px solid var(--border);display:block">
           </div>
 
-          <div class="panel-h sub">Lớp</div>
-          <div id="layerList"></div>
+          <div class="panel-h sub">Kích thước thiết kế</div>
+          <div class="field-grid">
+            <div>
+              <label class="field-label">Rộng (px)</label>
+              <input class="field-input" id="sizeW" inputmode="numeric" value="1080">
+            </div>
+            <div>
+              <label class="field-label">Cao (px)</label>
+              <input class="field-input" id="sizeH" inputmode="numeric" value="1920">
+            </div>
+          </div>
+          <div class="btn-group" style="margin-top:8px">
+            <button type="button" data-preset="1080x1920">9:16</button>
+            <button type="button" data-preset="1080x1080">1:1</button>
+            <button type="button" data-preset="1920x1080">16:9</button>
+            <button type="button" data-preset="1080x1350">4:5</button>
+          </div>
+
+          <div class="panel-h sub">Nền</div>
+          <div class="btn-group" id="bgTypeToggle" style="margin-bottom:12px">
+            <button type="button" data-bgtype="solid">Màu đơn</button>
+            <button type="button" data-bgtype="linear">Chuyển sắc</button>
+          </div>
+
+          <label class="field-label">Màu 1</label>
+          <div class="color-row">
+            <input type="color" id="bgColor1" class="color-picker" value="#7d2ae8">
+            <input type="text" id="bgHex1" class="field-input" placeholder="#7d2ae8">
+          </div>
+
+          <div id="bgColor2Row">
+            <label class="field-label">Màu 2</label>
+            <div class="color-row">
+              <input type="color" id="bgColor2" class="color-picker" value="#00c4cc">
+              <input type="text" id="bgHex2" class="field-input" placeholder="#00c4cc">
+            </div>
+          </div>
+
+          <div id="bgAngleRow">
+            <label class="field-label">Góc xoay <span id="bgAngleLabel" style="float:right;font-weight:400">160°</span></label>
+            <input type="range" id="bgAngle" class="range-input" min="0" max="360" value="160">
+          </div>
+
+          <div class="panel-h sub">Màu nhanh</div>
+          <div class="swatches" id="bgSwatches"></div>
+
+          <div class="panel-h sub">Hình dạng cơ bản</div>
+          <div class="grid-3" style="margin-bottom:18px">
+            <button class="shape-btn" data-shape="rect"><span class="sh sh-rect"></span></button>
+            <button class="shape-btn" data-shape="circle"><span class="sh sh-circle"></span></button>
+            <button class="shape-btn" data-shape="triangle"><span class="sh sh-tri"></span></button>
+            <button class="shape-btn" data-shape="star"><span class="sh sh-star"></span></button>
+            <button class="shape-btn" data-shape="diamond"><span class="sh sh-diamond"></span></button>
+            <button class="shape-btn" data-shape="pill"><span class="sh sh-pill"></span></button>
+            <button class="shape-btn" data-shape="ring"><span class="sh sh-ring"></span></button>
+            <button class="shape-btn" data-shape="line"><span class="sh sh-line"></span></button>
+            <button class="shape-btn" data-shape="arrow"><span class="sh sh-arrow"></span></button>
+          </div>
+
+          <div class="panel-h sub">Màu hình khối</div>
+          <div class="swatches" id="shapeSwatches" style="margin-bottom:10px"></div>
+          <div class="color-row">
+            <input type="color" id="shapeColorPicker" class="color-picker" value="#0d1216">
+            <input type="text" id="shapeColorHex" class="field-input" placeholder="#0d1216">
+          </div>
         </div>
 
         <!-- Dự án -->
@@ -2474,11 +2474,8 @@ function buildSwatches(container, onPick){
 }
 
 const TEMPLATES = [
-  { name:'Rừng xanh',   c1:'#22c55e', c2:'#00c4cc', title:'Breathe',    sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Inter' },
-  { name:'Đại dương',   c1:'#3b82f6', c2:'#7d2ae8', title:'Deep Blue',  sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Outfit' },
   { name:'Hồng đào',    c1:'#ec4899', c2:'#ffb020', title:'Bloom',      sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Pacifico' },
-  { name:'Đêm tối',     c1:'#0d1216', c2:'#3b82f6', title:'Midnight',   sub:'HÌNH NỀN ĐIỆN THOẠI', font:'Montserrat' },
-];
+ ];
 const DEFAULT_BG_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">
     <defs>
@@ -2515,7 +2512,7 @@ TEMPLATES.push({
   c1: '#2d0a4e', c2: '#1a0b2e',
   bgC1: '#2d0a4e', bgC2: '#1a0b2e',
   elements: [
-    { type:'text', locked:true, name:'Thời gian',
+    { type:'text', locked:true, visible: false, name:'Thời gian',
       x:70.9, y:31.5, w:94, h:43.7,
       text:'11:27', font:'Noto Sans',
       fontSize:27.4, weight:94, color:'#4b4747',
